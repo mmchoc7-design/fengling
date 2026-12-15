@@ -8,7 +8,7 @@ var PFX='fengling';            // 游戏自己的存档 key 都以这个开头
 var LT='fengling-zlt';         // 最后一次本机改动的时间（跟著存档一起同步）
 var OWN='fengowner';           // 现在本机的存档属于谁（'' = 没登入的访客）
 var sb=null;
-try{sb=window.supabase.createClient(C.supabaseUrl,C.supabaseKey)}catch(e){console.warn('Supabase 设定有误',e)}
+try{sb=window.supabase.createClient(C.supabaseUrl,C.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}})}catch(e){console.warn('Supabase 设定有误',e)}
 
 /* ---------- 记录本机存档什么时候改过 ---------- */
 var rawSet=Storage.prototype.setItem,rawRemove=Storage.prototype.removeItem;
@@ -74,6 +74,7 @@ var css='#flog{position:fixed;inset:0;z-index:50;background:rgba(10,16,9,.92);di
 '#flog h1{margin:0 0 4px;font-size:24px;color:#ffd23f}#flog p{margin:6px 0;color:#c9c2ab;font-size:14px;line-height:1.5}'+
 '#flog input{width:100%;box-sizing:border-box;margin:6px 0;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff;font-size:16px}'+
 '#flog button{width:100%;min-height:46px;margin-top:8px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#f4ecd6;font-size:16px;cursor:pointer}'+
+'#flog .rem{display:flex;align-items:center;gap:6px;margin:4px 0;font-size:14px;color:#c9c2ab}#flog .rem input{width:auto;margin:0}'+
 '#flog button.pri{background:#ffd23f;color:#2a2410;font-weight:700;border-color:#ffd23f}#flog .msg{min-height:20px;color:#ffb37a}'+
 '#fpill{position:fixed;left:50%;transform:translateX(-50%);top:calc(2px + env(safe-area-inset-top));z-index:40;font:12px system-ui,sans-serif;color:#f4ecd6;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:3px 10px;opacity:.75;cursor:pointer}'+
 '#fmenu{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif}'+
@@ -95,17 +96,22 @@ function menu(){var m=E('div',null,null,document.body);m.id='fmenu';var b=E('div
 
 function loginUI(done){var o=E('div',null,null,document.body);o.id='flog';var b=E('div','bx',null,o);
   E('h1',null,'风铃原野',b);E('p',null,'登入后，进度会存到云端，换手机或电脑也能接著玩。',b);
-  var em=E('input',null,null,b);em.type='email';em.placeholder='Email';em.autocomplete='email';
-  var pw=E('input',null,null,b);pw.type='password';pw.placeholder='密码（至少 6 个字）';pw.autocomplete='current-password';
-  var msg=E('p','msg','',b);
+  var REM='fengrem-email',fm=E('form',null,null,b);fm.method='post';fm.action='#';fm.setAttribute('autocomplete','on');
+  var em=E('input',null,null,fm);em.type='email';em.name='email';em.id='flog-email';em.placeholder='Email';em.autocomplete='username';em.setAttribute('autocapitalize','off');em.value=LS.getItem(REM)||'';
+  var pw=E('input',null,null,fm);pw.type='password';pw.name='password';pw.id='flog-pw';pw.placeholder='密码（至少 6 个字）';pw.autocomplete='current-password';
+  var rl=E('label','rem',null,fm);var rc=E('input',null,null,rl);rc.type='checkbox';rc.checked=LS.getItem(REM)!==null||!LS.getItem('fengrem-off');E('span',null,' 记住帐号（只记 Email，密码交给浏览器记）',rl);
+  var msg=E('p','msg','',b);fm.appendChild(msg);
+  if(em.value)setTimeout(function(){try{pw.focus()}catch(e){}},50);
   var busy=false;async function go(kind){if(busy)return;var e=em.value.trim(),p=pw.value;if(!e||p.length<6){msg.textContent='请填 Email 和至少 6 个字的密码';return}busy=true;msg.textContent='请稍等…';
     try{var r=kind==='up'?await sb.auth.signUp({email:e,password:p}):await sb.auth.signInWithPassword({email:e,password:p});
       if(r.error)throw r.error;
       if(!r.data.session){msg.textContent='注册好了。请到信箱点确认信，再回来按「登入」。';busy=false;return}
+      if(rc.checked){rawSet.call(LS,REM,e);rawRemove.call(LS,'fengrem-off')}else{rawRemove.call(LS,REM);rawSet.call(LS,'fengrem-off','1')}
+      try{if(window.PasswordCredential&&navigator.credentials){navigator.credentials.store(new PasswordCredential({id:e,password:p})).catch(function(){})}}catch(x){}
       o.remove();done(r.data.session.user)}
     catch(err){var t=(err&&err.message)||'';msg.textContent=/Invalid login/i.test(t)?'Email 或密码不对':/registered/i.test(t)?'这个 Email 已经注册过，请直接登入':/confirm/i.test(t)?'还没点确认信，请先到信箱确认':('出错了：'+t);busy=false}}
-  E('button','pri','登入',b).onclick=function(){go('in')};
-  E('button',null,'注册新帐号',b).onclick=function(){go('up')};
+  var sbm=E('button','pri','登入',fm);sbm.type='submit';fm.onsubmit=function(ev){ev.preventDefault();go('in');return false};
+  var ub=E('button',null,'注册新帐号',fm);ub.type='button';ub.onclick=function(){go('up')};
   E('button',null,'不登入先玩（进度只存在这台装置）',b).onclick=function(){o.remove();done(null)}}
 
 async function boot(cb){

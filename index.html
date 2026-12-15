@@ -13,6 +13,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:#1f2d1c;color:var(--ink);font:15px/1.45 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+html,body,.hud,#modal,#sheet{touch-action:manipulation}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:0;background:none;padding:0}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 button:disabled{opacity:.4;cursor:default}
@@ -36,7 +37,11 @@ button:disabled{opacity:.4;cursor:default}
 #bossbar{top:calc(max(10px,env(safe-area-inset-top)) + 162px);left:50%;transform:translateX(-50%);width:min(78vw,380px);text-align:center;background:var(--panel);border:1px solid #c0562a;border-radius:12px;padding:6px 10px 8px;pointer-events:none}
 #bossbar .bar i{background:linear-gradient(90deg,#d23f22,#f08a2e)}
 #bossn{font-family:"ZCOOL KuaiLe",inherit;font-size:18px;color:#ffb36b}
-#log{left:max(10px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));max-width:calc(100vw - 262px);font-size:13px;line-height:1.5;text-shadow:0 1px 3px #000,0 0 2px #000;pointer-events:none}
+#joy{left:max(14px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(20,30,18,.38);border:2px solid rgba(255,255,255,.22);touch-action:none;pointer-events:auto;-webkit-user-select:none;user-select:none}
+#joy::before{content:'';position:absolute;inset:38%;border-radius:50%;border:1px dashed rgba(255,255,255,.18)}
+#joyk{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(240,230,200,.55);border:2px solid rgba(255,255,255,.7);pointer-events:none;transition:transform .08s}
+#joy.on #joyk{transition:none;background:rgba(255,226,140,.8)}
+#log{left:max(10px,env(safe-area-inset-left));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 134px);max-width:calc(100vw - 262px);font-size:13px;line-height:1.5;text-shadow:0 1px 3px #000,0 0 2px #000;pointer-events:none}
 #log div{opacity:.95}
 #br{right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:12px;align-items:flex-end}
 #bPot{width:56px;height:56px;border-radius:50%;background:#7a2622;border:2px solid #e8796f;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;line-height:1.1}
@@ -45,7 +50,7 @@ button:disabled{opacity:.4;cursor:default}
 #bSk span{font-size:17px;font-weight:700;position:relative;z-index:1}
 #bSk small{font-size:13px;color:#cfe3ff;position:relative;z-index:1}
 #skcd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(0,0,0,.55)}
-#toast{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:90vw}
+#toast{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:9;pointer-events:none;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:90vw}
 .tst{background:rgba(20,28,18,.92);border:1px solid var(--gold);color:var(--ink);padding:8px 16px;border-radius:12px;font-size:16px;text-align:center;animation:tin .25s ease-out}
 .tst.card{display:flex;gap:12px;align-items:center;text-align:left;border-color:#ffe08a;background:#3a2c0e}
 .tst canvas{width:56px;height:56px;border-radius:8px;background:#f3e2b3}
@@ -123,11 +128,16 @@ i.sf{color:#ffc94a;font-style:normal}i.se{color:#e8e2d0;font-style:normal}i.sp2{
 .btn.red{background:#b23a2c;color:#fff}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .row small{display:block;color:var(--mute);font-size:13px}
-.row b{font-size:20px;min-width:2.2em;text-align:right}
+.row b{font-size:20px;min-width:2.2em;text-align:right;white-space:nowrap}
 .plus{width:44px;height:44px;border-radius:12px;background:#3f6a2c;font-size:22px;font-weight:700}
 .der{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;margin:10px 0;font-size:14px;color:var(--mute)}
-.der b{color:var(--ink);float:right}
-.gx{color:#7dff8a;font-style:normal;font-weight:600;font-size:.85em}
+.der>div{display:flex;justify-content:space-between;align-items:baseline;gap:6px;min-width:0;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.der b{color:var(--ink);white-space:nowrap;text-align:right;flex:0 0 auto}
+.der b .gn{display:inline;margin:0;padding:0;background:none}
+@media (max-width:420px){.der{grid-template-columns:1fr;gap:0}}
+.gn{color:#7dff8a;font-style:normal;font-weight:600;font-size:.85em}
+.shx{position:sticky;top:-12px;height:0;z-index:3;display:flex;justify-content:flex-end;margin-right:-8px}
+.shx button{margin-top:-8px;width:40px;height:40px;border-radius:12px;background:rgba(10,16,9,.85);border:1px solid var(--line);font-size:18px;color:var(--ink);padding:0}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-top:10px}
 .cd{border-radius:12px;padding:8px;background:#f3e2b3;color:#3a2a10;text-align:center;font-size:14px}
 .cd canvas{width:84px;height:84px;display:block;margin:0 auto 4px}
@@ -232,6 +242,7 @@ textarea{width:100%;min-height:76px;font:14px/1.4 ui-monospace,monospace;backgro
 </div>
 <div class="hud" id="bossbar" hidden><div id="bossn">古根树王</div><div class="bar"><i id="bossb"></i></div></div>
 <div class="hud" id="log"></div>
+<div class="hud" id="joy" aria-label="移动摇杆"><i id="joyk"></i></div>
 <div class="hud" id="br">
   <div class="r"><button id="bSit" aria-label="坐下休息">坐下</button><button id="bAuto" aria-label="自动练功开关">自动练功：关</button></div>
   <div id="skr"></div>
@@ -440,6 +451,7 @@ const MD=[
  {k:'kni',ck:'kni2',n:'圣铠骑士',f:5,z:40,lv:95,hp:31000,atk:808,def:95,exp:7600,spd:1.35,ag:true,cnt:10,beh:'charge',rc:{h:45,s:1.2,l:1.45},c:{n:'圣铠骑士卡'}},
  {k:'wch',ck:'wch2',n:'天咏巫',f:5,z:41,lv:97,hp:21000,atk:790,def:80,exp:8300,spd:1.1,ag:true,cnt:9,beh:'heal',rng:5,pj:'orb',acd:2,rc:{h:40,s:1.1,l:1.4},c:{n:'天咏巫卡'}},
  {k:'bs4',ck:'bs6',n:'天穹圣鹿',f:5,z:42,lv:99,hp:700000,atk:900,def:90,exp:300000,spd:1.5,ag:true,cnt:1,boss:true,pos:[36.5,3.5],sum:1,rc:{h:50,s:1.2,l:1.45},c:{n:'天穹圣鹿卡'}}];
+MD.forEach(d=>{if(d)d.hp=Math.round(d.hp*1.1)});
 const INV_MAX=100,CARD_RATE=.06,BOSS_CARD=.005,POT_RATE=.2,BPOT_RATE=.14,CAP=99,BOX_COST=300,REDP=30,BLUEP=40,GOLD2=1.8;
 const CARDB={rab:{agi:5,dg:2},mus:{vit:5,hp:80},rat:{str:5,cr:2},mot:{int:6,sk:4},sto:{def:8,hp:120},boss:{all:5},rab2:{agi:10,as:5},mus2:{vit:10,hpP:5},rat2:{str:10,cr:4},mot2:{int:12,sk:8},sto2:{def:20,hp:400},boss2:{all:10,ls:2},scp:{str:8,'vs兽':15},cac:{dg:4,'rs灵':12},gol:{def:30,hp:600},wsp:{int:16,sk:10},shm:{int:14,mk:3},bs3:{all:14,as:8},bat:{dg:6,as:4},bom:{str:16,cr:5},ske:{'vs灵':20,cr:3},kni:{def:40,hpP:8},wch:{int:20,mk:4},bs4:{all:18,ls:3},scp2:{str:14,'vs虫':18},cac2:{dg:7,'rs兽':15},gol2:{def:55,hpP:10},wsp2:{int:24,sk:14},shm2:{int:22,mk:5},bs5:{all:22,as:10},bat2:{agi:16,as:6},bom2:{str:20,cr:7},ske2:{'vs石':24,cr:5},kni2:{def:70,hpP:12},wch2:{int:28,hk:4},bs6:{all:26,ls:4}};
 const CSL={rab:'f',rab2:'f',mus:'a',mus2:'a',gol:'a',rat:'w',rat2:'w',scp:'w',bom:'w',ske:'w',mot:'h',mot2:'h',wsp:'h',wch:'h',sto:'s',sto2:'s',kni:'s',cac:'c',bat:'c',boss:'r',boss2:'r',shm:'r',bs3:'r',bs4:'r',scp2:'w',bom2:'w',ske2:'w',gol2:'a',kni2:'s',wsp2:'h',wch2:'h',cac2:'c',bat2:'c',shm2:'r',bs5:'r',bs6:'r'};
@@ -596,7 +608,7 @@ function riftEnd(win){const r=mode.rift;if(!r||r.end)return;r.end=win?1:2;const 
   r.res={win,T,gd,it,left:Math.max(0,r.time)};
   if(P.auto){toast(win?'秘境 '+T+' 级通过！+'+gd+' 金币'+(it?'，'+itName(it):''):'秘境时间到了，挑战失败');mode.nextT=3;mode.nx=()=>{if(mode.rift===r)enterTower(win?T+1:Math.max(1,T-1))}}
   else setTimeout(()=>{if(mode.rift===r)sheet('rift',r.res)},700)}
-const mOpen=(m,x,y)=>{if(!open(x,y))return false;const z=ZN[ix(Math.floor(x),Math.floor(y))];return(m.d.tower||m.d.dg)?z===7:(m.d.boss||m.sm)?ARENA(z):(!SAFE(z)&&!ARENA(z))};
+const mOpen=(m,x,y)=>{if(!open(x,y))return false;const z=ZN[ix(Math.floor(x),Math.floor(y))];return(m.d.tower||m.d.dg)?z===7:m.sm?ARENA(z):m.d.boss?!SAFE(z):(!SAFE(z)&&!ARENA(z))};
 function moveTo(m,tx,ty,s){const dx=tx-m.x,dy=ty-m.y,L=Math.hypot(dx,dy);if(L<.01)return true;const k=Math.min(s,L)/L,nx=m.x+dx*k,ny=m.y+dy*k;let moved=false;if(mOpen(m,nx,m.y)){m.x=nx;moved=true}if(mOpen(m,m.x,ny)){m.y=ny;moved=true}if(Math.abs(dx-dy)>.05)m.flip=(dx-dy)<0;return L<=s||!moved}
 function upM(m,dt){
   const d=m.d;
@@ -604,7 +616,7 @@ function upM(m,dt){
   m.flash-=dt;m.atkCd-=dt;m.anim+=dt;m.swing-=dt;
   if(m.stun>0){m.stun-=dt;return}
   const tg=pickT(m),dist=tg?Math.hypot(tg.x-m.x,tg.y-m.y):99,pz=tg?tg.z:0;
-  if(d.boss&&!d.tower&&!d.dg){m.chase=!!tg&&((ARENA(pz)&&dist<8)||(m.prov&&dist<10));if(!tg||dist>12)m.prov=false}
+  if(d.boss&&!d.tower&&!d.dg){const lh=Math.hypot(m.x-m.hx,m.y-m.hy);m.chase=!!tg&&!SAFE(pz)&&lh<16&&((ARENA(pz)&&dist<8)||(m.prov&&dist<12)||(m.chase&&dist<10));if(!tg||dist>14||SAFE(pz)||lh>=16)m.prov=false}
   else if(d.tower||d.dg){m.chase=!!tg}
   else if(m.sm){m.chase=!!tg&&dist<9&&ARENA(pz)}
   else{if(tg&&!SAFE(pz)&&!ARENA(pz)&&((d.ag&&dist<4.2)||m.prov))m.chase=true;if(!tg||SAFE(pz)||ARENA(pz)){m.chase=false;m.prov=false}
@@ -613,7 +625,7 @@ function upM(m,dt){
     const reach=d.boss?1.9:1.05;
     if(d.boss&&bossAct(m,tg,dist,dt)){}
     else if(d.beh&&!d.boss&&beh(m,tg,dist,dt)){}
-    else if(dist>reach)moveTo(m,tg.x,tg.y,(d.boss?d.spd:Math.min(d.spd,2.5))*dt);
+    else if(dist>reach){const sp=(d.boss?d.spd:Math.min(d.spd,2.5))*dt;if(d.boss&&!clearLine(m.x,m.y,tg.x,tg.y)){m.bpT=(m.bpT||0)-dt;if(m.bpT<=0||!m.bp||!m.bp.length){m.bpT=.5;m.bp=findPath(m.x,m.y,tg.x,tg.y)||[]}if(m.bp.length){const q=m.bp[0];if(moveTo(m,q[0],q[1],sp)||Math.hypot(q[0]-m.x,q[1]-m.y)<.15)m.bp.shift()}else moveTo(m,tg.x,tg.y,sp)}else{m.bp=null;moveTo(m,tg.x,tg.y,sp)}}
     else if(m.atkCd<=0){m.atkCd=d.boss?(m.ph===2?1.2:1.8):(d.acd||1.6);m.swing=.22;mHitT(m,tg,d.atk,0)}
     if(d.boss&&!m.bc){if(d.sum||m.ph===2)bossSum(m,dt);m.thT=(m.thT||0)-dt;if(dist>reach+.6&&m.thT<=0){m.thT=2.4;PJ.push({x0:m.x,y0:m.y,x1:tg.x,y1:tg.y,t:0,dur:.3,k:'thorn'});mHitT(m,tg,Math.round(d.atk*.8),0)}m.stT-=dt;if(m.stT<=0&&m.tele<=0){m.tele=1.3;m.stT=7;if(tg.me)say(d.n+'要震地了，快走开！')}
       if(m.tele>0){m.tele-=dt;if(m.tele<=0){shake=.4;FX.push({t:'slam',x:m.x,y:m.y,a:0,dur:.5,r:2.6});NET.tg.forEach(t=>{if(Math.hypot(t.x-m.x,t.y-m.y)<2.6)mHitT(m,t,(d.dg||d.tower)?Math.round(d.atk*1.1):d.f?Math.round(d.atk*(d.f>=2?1.2:.8)):40,1)})}}}
@@ -666,12 +678,12 @@ function buildT(){const L=[];if(P&&!P.dead&&!paused)L.push({id:'me',me:true,x:P.
   if(netOn()&&!soloM()){const mm=myMap(),tn=Date.now();NET.others.forEach(o=>{if(o.ok&&o.m===mm&&!o.dd&&!o.pz&&tn-o.hbAt<3500&&inb(Math.floor(o.x),Math.floor(o.y)))L.push({id:o.peer,x:o.x,y:o.y,z:ZN[ix(Math.floor(o.x),Math.floor(o.y))]})})}NET.tg=L}
 const ARM=[1,1.3,.8,.75],RCAP=[.6,.75,.55,.5];
 function pRed(lv,d){d=d||D();const a=d.def*(ARM[P.job]||1);return Math.min(RCAP[P.job]||.6,a/(a+8*Math.max(1,lv)+60))}
-function mitP(raw,lv,half){const d=D(),r=pRed(lv,d)*(half?.5:1);return Math.max(1,Math.round(Math.max(raw*.12,raw*(1-r)-d.vdef*(half?.5:1))))}
+function mitP(raw,lv,half){raw*=1.12;const d=D(),r=pRed(lv,d)*(half?.5:1);return Math.max(1,Math.round(Math.max(raw*.12,raw*(1-r)-d.vdef*(half?.5:1))))}
 function mRed(m){const df=Math.max(0,(m&&m.d&&m.d.def)||0);return Math.min(.6,df/(df+3*P.lv+50))}
 function gapM(m){const g=((m&&m.d&&m.d.lv)||P.lv)-P.lv-5;return g>0?Math.max(.7,1-g*.02):1}
 function mitM(raw,m,half){return Math.max(1,Math.round(raw*(1-mRed(m)*(half?.5:1))*gapM(m)))}
-function mHit(m,atk){if(P.dead)return;const d=D();if(Math.random()<d.dodge){txt(P.x,P.y,'闪避','#cfe3ff');return}hurtP(mitP(atk*rnd(.85,1.15),m&&m.d?m.d.lv:P.lv),m)}
-function hurtP(n,m){if(mode.rift&&mode.rift.rb.dr)n=Math.max(1,Math.round(n*(1-Math.min(.45,mode.rift.rb.dr*.12))));if(m&&m.d){const R=GS().rs[tyOf(m.d)];if(R)n=Math.max(1,Math.round(n*(1-Math.min(60,R)/100)))}if(skl('fort'))n=Math.max(1,Math.round(n*(1-skl('fort')*.02)));if(P.buf.wall>0)n=Math.max(1,Math.round(n*(1-P.buf.wallP/100)));if(m&&m.d&&!m.dead&&m.ix!==-1&&skl('counter')&&Math.random()<skl('counter')*.05&&Math.hypot(m.x-P.x,m.y-P.y)<2.2){const dd=D();txt(P.x,P.y-.9,'反击','#ffb36b',.8);dmgTo(m,mitM(dd.atk*1.5,m),false,'#ffb36b','x')}if(P.buf.shT>0&&P.buf.sh>0){const a=Math.min(P.buf.sh,n);P.buf.sh-=a;n-=a;if(a)txt(P.x,P.y-.6,'挡 '+a,'#9fd0ff',.8);if(n<=0){P.combat=0;return}}P.hp-=n;P.combat=0;P.sit=false;P.hitT=0;txt(P.x,P.y,'-'+n,'#ff6b5e');if(!P.target&&!P.path.length&&m&&!m.dead)P.target=m;
+function mHit(m,atk){if(P.dead)return;if(m&&m.d)m.aT=now;const d=D();if(Math.random()<d.dodge){txt(P.x,P.y,'闪避','#cfe3ff');return}hurtP(mitP(atk*rnd(.85,1.15),m&&m.d?m.d.lv:P.lv),m)}
+function hurtP(n,m){if(m&&m.d)m.aT=now;if(mode.rift&&mode.rift.rb.dr)n=Math.max(1,Math.round(n*(1-Math.min(.45,mode.rift.rb.dr*.12))));if(m&&m.d){const R=GS().rs[tyOf(m.d)];if(R)n=Math.max(1,Math.round(n*(1-Math.min(60,R)/100)))}if(skl('fort'))n=Math.max(1,Math.round(n*(1-skl('fort')*.02)));if(P.buf.wall>0)n=Math.max(1,Math.round(n*(1-P.buf.wallP/100)));if(m&&m.d&&!m.dead&&m.ix!==-1&&skl('counter')&&Math.random()<skl('counter')*.05&&Math.hypot(m.x-P.x,m.y-P.y)<2.2){const dd=D();txt(P.x,P.y-.9,'反击','#ffb36b',.8);dmgTo(m,mitM(dd.atk*1.5,m),false,'#ffb36b','x')}if(P.buf.shT>0&&P.buf.sh>0){const a=Math.min(P.buf.sh,n);P.buf.sh-=a;n-=a;if(a)txt(P.x,P.y-.6,'挡 '+a,'#9fd0ff',.8);if(n<=0){P.combat=0;return}}P.hp-=n;P.combat=0;P.sit=false;P.hitT=0;txt(P.x,P.y,'-'+n,'#ff6b5e');if(!P.target&&!P.path.length&&!JOY.on&&!(P.lockM&&P.lock&&!P.lock.dead)&&m&&!m.dead)P.target=m;
   if(m&&m.d&&P.hp>0){const A=GS().asp;if(A.thorns&&!m.dead)dmgTo(m,Math.max(1,Math.round(n*A.thorns/100)),false,'#e7a0ff','x');
     if(A.nova&&!(P.novaT>now)&&Math.random()<A.nova/100){P.novaT=now+4;const d=D(),j=JOBS[P.job];FX.push({t:'heal',x:P.x,y:P.y,a:0,dur:.6,c:'170,225,255'});txt(P.x,P.y-.9,'霜环','#a8e4ff',.8);M.forEach(q=>{if(!q.dead&&Math.hypot(q.x-P.x,q.y-P.y)<=2.2){stunM(q,q.d.boss?.4:1.5);dmgTo(q,mitM(j.magic?d.matk:d.atk,q),false,'#a8e4ff','x')}})}}
   if(P.hp<=0)die()}
@@ -679,32 +691,43 @@ function hurtP(n,m){if(mode.rift&&mode.rift.rb.dr)n=Math.max(1,Math.round(n*(1-M
 /* ---------- player ---------- */
 const nearest=r=>{let b=null,bd=r;M.forEach(m=>{if(m.dead)return;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;b=m}});return b};
 function route(x,y){if(clearLine(P.x,P.y,x,y))return[[x,y]];return findPath(P.x,P.y,x,y)||[]}
+const JOY={on:0,x:0,y:0};
+function joyMove(d,dt){const a=JOY.x/(TW/2),b=JOY.y/(TH/2);let wx=(a+b)/2,wy=(b-a)/2;const L=Math.hypot(wx,wy)||1;wx/=L;wy/=L;const st=d.spd*dt;P.flip=(wx-wy)<0;
+  const tryM=(nx,ny)=>{if(open(nx,ny)){P.x=nx;P.y=ny;return true}return false};
+  if(!tryM(P.x+wx*st,P.y+wy*st)&&!tryM(P.x+Math.sign(wx)*st*.8,P.y)&&!tryM(P.x,P.y+Math.sign(wy)*st*.8))return;P.moving=true;P.anim+=dt}
 function upP(dt){
-  if(P.dead)return;const d=D(),j=JOBS[P.job];
-  P.played+=dt;P.hitT=(P.hitT===undefined?9:P.hitT)+dt;P.atkCd-=dt;for(const k in P.cds)P.cds[k]-=dt;P.buf.wall-=dt;P.buf.gale-=dt;P.buf.cry-=dt;P.hawkT=(P.hawkT||0)-dt;P.buf.shT-=dt;P.potCd-=dt;P.bpCd-=dt;P.autoHold-=dt;P.kite=(P.kite||0)-dt;P.kcd=(P.kcd||0)-dt;if(P.auto)dodgeStep();P.combat+=dt;P.swing-=dt;if(P.frz>0)P.frz-=dt;
-  let T=P.target;if(T&&T.dead){P.target=T=null;P.pend=null}
+  if(P.dead)return;const d=D(),j=JOBS[P.job];if(JOY.on){if(P.target&&!P.target.dead){if(P.lock!==P.target)P.lockM=false;P.lock=P.target}P.target=null;P.path=[];P.pend=null;P.sit=false;P.kite=0;P.autoHold=Math.max(P.autoHold,.8);marker=null}
+  P.played+=dt;P.hitT=(P.hitT===undefined?9:P.hitT)+dt;P.atkCd-=dt;for(const k in P.cds)P.cds[k]-=dt;P.buf.wall-=dt;P.buf.gale-=dt;P.buf.cry-=dt;P.hawkT=(P.hawkT||0)-dt;P.buf.shT-=dt;P.potCd-=dt;P.bpCd-=dt;P.autoHold-=dt;P.kite=(P.kite||0)-dt;P.kcd=(P.kcd||0)-dt;if(P.auto&&!JOY.on)dodgeStep();P.combat+=dt;P.swing-=dt;if(P.frz>0)P.frz-=dt;
+  let T=P.target;if(T&&T.dead){P.target=T=null;P.pend=null}if(P.lock&&(P.lock.dead||!M.includes(P.lock)||Math.hypot(P.lock.x-P.x,P.lock.y-P.y)>14))P.lock=null;
   if(T){const dist=Math.hypot(T.x-P.x,T.y-P.y),rr=d.range+(T.d.boss?.8:0);
     if(dist<=rr){if(!(P.kite>0))P.path=[];if(Math.abs((T.x-P.x)-(T.y-P.y))>.05)P.flip=(T.x-P.x)-(T.y-P.y)<0;
       if(P.pend&&skReady(P.pend)){const id=P.pend;P.pend=null;cast(id,T)}else if(P.atkCd<=0)attack(T);
       if(P.auto&&j.range>2&&!(P.kite>0)&&P.kcd<=0&&P.atkCd>.12)kiteStep(T,d)}
-    else{P.repath-=dt;if(P.repath<=0||!P.path.length){P.repath=.35;P.path=route(T.x,T.y)}}}
+    else if(!(P.kite>0)){P.repath-=dt;if(P.repath<=0||!P.path.length){P.repath=.35;P.path=route(T.x,T.y)}}}
   if(P.auto)autoTick(d,j);
-  if(j.range>2&&P.path.length&&P.atkCd<=0&&!(T&&Math.hypot(T.x-P.x,T.y-P.y)<=d.range)){let b=null,bd=d.range;M.forEach(m=>{if(m.dead||!(m.chase||m.prov))return;const q=Math.hypot(m.x-P.x,m.y-P.y);if(q<=bd){bd=q;b=m}});if(b)attack(b)}
-  P.moving=false;
-  if(P.path.length){let rem=d.spd*dt;while(rem>0&&P.path.length){const[px,py]=P.path[0],dx=px-P.x,dy=py-P.y,L=Math.hypot(dx,dy);if(L>.02)P.flip=(dx-dy)<0;if(L<=rem){P.x=px;P.y=py;P.path.shift();rem-=L}else{P.x+=dx/L*rem;P.y+=dy/L*rem;rem=0}}P.moving=true;P.anim+=dt}
+  if((j.range>2&&P.path.length||JOY.on)&&P.atkCd<=0&&!(T&&Math.hypot(T.x-P.x,T.y-P.y)<=d.range)){let b=P.lock&&Math.hypot(P.lock.x-P.x,P.lock.y-P.y)<=d.range?P.lock:null,bd=b?-1:d.range;M.forEach(m=>{if(m.dead||!(m.chase||m.prov))return;const q=Math.hypot(m.x-P.x,m.y-P.y)-(isAtk(m)?2:0);if(q<=bd){bd=q;b=m}});if(b)attack(b)}
+  P.moving=false;if(JOY.on)joyMove(d,dt);
+  let hold=false;if(P.auto&&P.path.length&&!(P.kite>0)&&!JOY.on){const q=P.path[0],qx=q[0]-P.x,qy=q[1]-P.y,qL=Math.hypot(qx,qy)||1;if(!dangerAt(P.x,P.y)&&dangerAt(P.x+qx/qL*.45,P.y+qy/qL*.45))hold=true}
+  if(P.path.length&&!hold){let rem=d.spd*dt;while(rem>0&&P.path.length){const[px,py]=P.path[0],dx=px-P.x,dy=py-P.y,L=Math.hypot(dx,dy);if(L>.02)P.flip=(dx-dy)<0;if(L<=rem){P.x=px;P.y=py;P.path.shift();rem-=L}else{P.x+=dx/L*rem;P.y+=dy/L*rem;rem=0}}P.moving=true;P.anim+=dt}
+  if(!P.target&&!P.path.length&&!JOY.on&&!P.sit){if(P.lock&&!P.lock.dead){P.target=P.lock;P.repath=0}else{let a=atkPick();if(!(a&&Math.hypot(a.x-P.x,a.y-P.y)<=d.range+3)){a=null;let bd=d.range+.3;M.forEach(m=>{if(m.dead||!m.chase)return;const q=Math.hypot(m.x-P.x,m.y-P.y);if(q<=bd){bd=q;a=m}})}if(a){P.target=a;P.repath=0}}}
+  if(!P.path.length&&!JOY.on&&P.autoHold>.8)P.autoHold=.8;
   if(P.sit&&(P.path.length||P.target))P.sit=false;
   const town=SAFE(ZN[ix(Math.floor(P.x),Math.floor(P.y))]),mr=1+(skl('medit')+skl('breath'))*.1;
   if(P.sit){P.hp=Math.min(d.mhp,P.hp+d.mhp*(town?.12:.05)*dt);P.sp=Math.min(d.msp,P.sp+d.msp*(town?.12:.07)*mr*dt)}
   else if(town||P.combat>3){const k=town?.12:.02;P.hp=Math.min(d.mhp,P.hp+d.mhp*k*dt);P.sp=Math.min(d.msp,P.sp+d.msp*(town?.12:.035)*(1+(skl('medit')+skl('breath'))*.1)*dt)}
 }
+const isAtk=m=>m&&!m.dead&&m.aT!==undefined&&now-m.aT<3&&Math.hypot(m.x-P.x,m.y-P.y)<11;
+function atkPick(){let b=null,bd=1e9;M.forEach(m=>{if(!isAtk(m))return;const q=Math.hypot(m.x-P.x,m.y-P.y);if(q<bd){bd=q;b=m}});return b}
 function autoTick(d,j){
   const calm=P.hitT>1.2&&!M.some(m=>!m.dead&&m.chase&&Math.hypot(m.x-P.x,m.y-P.y)<5),rs=P.ap.rs||0,rh=P.ap.rh||0,rf=(P.ap.rf||90)/100;
   if(P.sit){if(!calm){P.sit=false}else{if(P.sp>=d.msp*rf-.5&&P.hp>=d.mhp*rf-.5)P.sit=false;return}}
   if(calm&&((rs&&P.sp<d.msp*rs/100)||(rh&&P.hp<d.mhp*rh/100))){sitDown();return}
   if(P.ap.hp&&P.hp<d.mhp*P.ap.hp/100&&P.pots>0&&P.potCd<=0&&!(calm&&rh))usePot(true);
   if(P.ap.sp&&P.sp<d.msp*P.ap.sp/100&&P.bpots>0&&P.bpCd<=0&&!(calm&&rs))useBlue(true);
-  autoSkills(d);
+  autoSkills(d);if(JOY.on)return;
+  if(!P.path.length||P.kite>0){const T=P.target;if(!(P.lockM&&P.lock&&!P.lock.dead)&&!isAtk(T)){const a=atkPick();if(a&&a!==T){P.target=a;P.repath=0;P.autoWalk=false;if(P.lock&&!P.lockM)P.lock=a}}}
   if(P.target||P.autoHold>0||(P.path.length&&!P.autoWalk))return;
+  const a0=P.lockM&&P.lock&&!P.lock.dead?P.lock:atkPick();if(a0){P.target=a0;P.repath=0;P.autoWalk=false;return}
   let best=null,bd=1e9;M.forEach(m=>{if(m.dead)return;const bOn=P.ap.boss!==0;if(!inRoom()&&(m.d.boss?(!bOn||P.lv<m.d.lv-4):m.d.lv>P.lv+3))return;const dd=Math.hypot(m.x-P.x,m.y-P.y)-(inRoom()?0:m.d.lv*.6)-(m.d.boss?40:0);if(dd<bd){bd=dd;best=m}});
   if(best){P.target=best;P.repath=0;P.autoWalk=false}}
 function sitDown(){if(P.dead)return;P.sit=true;P.target=null;P.path=[];P.pend=null;P.autoWalk=false;marker=null}
@@ -814,11 +837,25 @@ function kiteStep(T,d){let th=null,td=9;M.forEach(m=>{if(m.dead||!m.chase||m.d.r
   for(const da of [0,.6,-.6,1.2,-1.2,1.8,-1.8])for(const r of [2.6,1.8]){const ex=P.x+Math.cos(a0+da)*r,ey=P.y+Math.sin(a0+da)*r;if(!open(ex,ey))continue;if(T&&Math.hypot(T.x-ex,T.y-ey)>d.range+1.5)continue;const pa=route(ex,ey);if(pa.length&&pa.length<=6){P.path=pa;P.kite=.8;P.kcd=1.3;return}}P.kcd=.6}
 function tap(sx,sy){if(paused||P.dead)return;
   let best=null,bd=1e9;M.forEach(m=>{if(m.dead)return;const[mx,my]=w2s(m.x,m.y),big=m.d.boss?2.4:m.d.fe?1.25:m.d.elite?(m.d.k==='boss'?1.8:1.4):1,cy=my-((MTOP[m.d.k]||30)*.45)*Z*big,d=Math.hypot(sx-mx,sy-cy);if(d<30*Z*big+8&&d<bd){bd=d;best=m}});
-  if(best){P.target=best;P.pend=null;P.repath=0;marker=null;P.sit=false;return}
+  if(best){P.target=best;P.lock=best;P.lockM=true;P.pend=null;P.repath=0;marker=null;P.sit=false;return}
   if(!inRoom()){if(mode.field===0){const[tx,ty]=w2s(TOWERTILE[0]+.5,TOWERTILE[1]+.5);if(Math.hypot(sx-tx,sy-(ty-50*Z))<38*Z){sheet('hub');return}}
     const pp=PORTAL[mode.field],[qx,qy]=w2s(pp[0]+.5,pp[1]+.5);if(Math.hypot(sx-qx,sy-(qy-22*Z))<34*Z){sheet('portal');return}}
-  const[wx,wy]=s2w(sx,sy);if(!inb(Math.floor(wx),Math.floor(wy)))return;P.target=null;P.pend=null;P.autoHold=4;P.sit=false;P.path=route(wx,wy);if(P.path.length){const e=P.path[P.path.length-1];marker={x:e[0],y:e[1],t:0}}}
+  const[wx,wy]=s2w(sx,sy);if(!inb(Math.floor(wx),Math.floor(wy)))return;if(P.target&&!P.target.dead){if(P.lock!==P.target)P.lockM=false;P.lock=P.target}P.target=null;P.pend=null;P.autoHold=4;P.sit=false;P.path=route(wx,wy);if(P.path.length){const e=P.path[P.path.length-1];marker={x:e[0],y:e[1],t:0}}}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();tap(e.clientX,e.clientY)});
+{const jz=$('#joy'),jk=$('#joyk');let pid=null;const R0=46;
+ const setJ=e=>{const r=jz.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const L=Math.hypot(dx,dy);if(L<12){JOY.on=0;jk.style.transform='';return}
+   const an=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*(Math.PI/4);JOY.x=Math.cos(an);JOY.y=Math.sin(an);JOY.on=1;const k=Math.min(L,R0);jk.style.transform='translate('+(Math.cos(an)*k)+'px,'+(Math.sin(an)*k)+'px)'};
+ const end=e=>{if(e.pointerId!==pid)return;pid=null;JOY.on=0;jz.classList.remove('on');jk.style.transform=''};
+ jz.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(paused||P.dead)return;pid=e.pointerId;try{jz.setPointerCapture(pid)}catch(_){}jz.classList.add('on');setJ(e)});
+ jz.addEventListener('pointermove',e=>{if(e.pointerId===pid){e.preventDefault();setJ(e)}});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(t=>jz.addEventListener(t,end));
+ window.addEventListener('blur',()=>{pid=null;JOY.on=0;jz.classList.remove('on');jk.style.transform=''});
+ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+ ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+ const keys={};const kd=()=>{let x=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),y=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);if(pid!==null)return;if(x||y){const L=Math.hypot(x,y);JOY.x=x/L;JOY.y=y/L;JOY.on=1}else JOY.on=0};
+ window.addEventListener('keydown',e=>{if(!/^Arrow|^[wasd]$/.test(e.key)||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||!MO.hidden)return;e.preventDefault();keys[e.key]=1;kd()});
+ window.addEventListener('keyup',e=>{if(keys[e.key]){keys[e.key]=0;kd()}})}
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---------- fx helpers ---------- */
@@ -1108,17 +1145,20 @@ function dollUI(rb){const d=el('div','doll',null,SH),L=el('div','col',null,d),M=
   ['h','a','c','f'].forEach(k=>slot(k,L));['w','s','r1','r2'].forEach(k=>slot(k,Rr));
   const cv=document.createElement('canvas');cv.width=160;cv.height=160;try{heroPortrait(cv,P.job)}catch(e){}M.appendChild(cv);const x=D();el('div','st',(JOBS[P.job]?JOBS[P.job].n:'')+' Lv '+P.lv+'\n攻击 '+x.atk+'　防御 '+x.def+'\n生命 '+x.mhp+'　攻速 '+(1/x.delay).toFixed(2)+'/秒',M)}
 function reBag(arg){const st=SH.scrollTop;sheet('bag',arg);SH.scrollTop=st}
-function sheet(kind,arg){const keep=(kind===sheetKind&&!MO.hidden)?SH.scrollTop:0;sheet0(kind,arg);if(keep)SH.scrollTop=keep}
+const NOX=['dead','rbuff','rift','floor','reset2','import'],XL=['关闭','返回','留在这里','先继续逛逛','继续','算了','开始玩'];
+function sheet(kind,arg){const keep=(kind===sheetKind&&!MO.hidden)?SH.scrollTop:0;sheet0(kind,arg);addX(kind);if(keep)SH.scrollTop=keep}
+function addX(kind){if(MO.hidden||NOX.includes(kind)||SH.querySelector('.shx'))return;const bs=[...SH.querySelectorAll('button.btn')],tg=XL.map(t=>bs.find(b=>b.textContent===t)).find(Boolean);
+  const w=document.createElement('div');w.className='shx';const x=document.createElement('button');x.textContent='✕';x.setAttribute('aria-label',tg?tg.textContent:'关闭');x.onclick=()=>{if(tg&&tg.isConnected)tg.click();else closeSheet()};w.appendChild(x);SH.insertBefore(w,SH.firstChild)}
 function sheet0(kind,arg){{const o=$('#ipop');if(o)o.hidden=true}if(kind!=='bag'){bagUI.multi=false;bagUI.open=null;bagUI.cf=0}sheetKind=kind;paused=true;MO.hidden=false;SH.textContent='';SH.scrollTop=0;
   if(kind==='intro'){h('div','风铃原野','big');h('p','一个人的草原冒险：打怪、升级、转职、收卡片，最后打倒东边的古根树王。','sub');
-    const w=h('div',undefined,'how');[['走路','点地面'],['攻击','点怪物，会自动追上去打'],['技能 / 药水','右下角两个圆按钮'],['升级','每级 3 个属性点，点右上「属性」加']].forEach(([a,b])=>{const d=document.createElement('div');d.innerHTML='<b></b> · <span></span>';d.querySelector('b').textContent=a;d.querySelector('span').textContent=b;w.appendChild(d)});
+    const w=h('div',undefined,'how');[['走路','左下角摇杆（也可以点地面）'],['攻击','点怪物，会自动追上去打'],['技能 / 药水','右下角两个圆按钮'],['升级','每级 3 个属性点，点右上「属性」加']].forEach(([a,b])=>{const d=document.createElement('div');d.innerHTML='<b></b> · <span></span>';d.querySelector('b').textContent=a;d.querySelector('span').textContent=b;w.appendChild(d)});
     if(arg&&arg.lv>1){const n=h('div',undefined,'how');[['玩法','限时秘境、单人或组队副本、神秘箱、精炼'],['新功能','自动练功、自动喝红蓝药水、蓝药水、金币和商店']].forEach(([a,b])=>{const d=document.createElement('div');d.innerHTML='<b></b> · <span></span>';d.querySelector('b').textContent=a;d.querySelector('span').textContent=b;n.appendChild(d)})}
     if(P._njq)h('p','装备改版：武器和部分衣服现在分职业。你身上有 '+P._njq+' 件不是你职业能穿的，已经脱下放回背包。');if(P._bcx)h('p','首领卡改版：首领卡太强又太好拿，所以收回了你身上全部 '+P._bcx+' 张首领卡（包括插在装备上的），图鉴纪录也清掉了。之后首领卡每次只有 0.5% 机率掉落。');if(P._csl)h('p','卡片改版：现在每张卡只能插一种部位。你有 '+P._csl+' 张卡插在不对的部位，已经退回卡片包，到「装备」重新插上就好。');if(P._mig)h('p','卡片改版：卡片不再拿到就生效，要打洞插进装备才有效，数值也调高了。你原本的 '+P._mig+' 张卡片都放进卡片包了，到「装备」插上就好。');const cont=arg&&arg.lv>1;btn(cont?'继续冒险（Lv '+arg.lv+' '+JOBS[arg.job||0].n+'）':'开始冒险','',closeSheet);if(cont)btn('从头开始','alt',()=>sheet('reset'));return}
   if(kind==='stats'){const d=D(),eq0=P.eq;let d0;P.eq=emptyEq();EQV++;try{d0=D()}finally{P.eq=eq0;EQV++}D();h('h2','属性');h('p','白字是自己加的点，绿字是装备和卡片加的。').style.fontSize='13px';h('p','剩余点数：'+P.pts+(P.job===0?'':'　职业：'+jobName()));
-    [['str','力量','物理攻击'],['agi','敏捷','攻速（练到 99 都还会变快，越高加得越少）、闪避、走路快'],['vit','体质','生命、每下少扣一点伤害、包扎回血'],['int','智力','魔力、魔法攻击']].forEach(([k,n,ds])=>{const r=h('div',undefined,'row');r.innerHTML='<div><span></span><small></small></div><b></b>';r.querySelector('span').textContent=n;r.querySelector('small').textContent=ds;{const bb=r.querySelector('b'),ex=d[k]-P.b[k];bb.textContent=P.b[k];if(ex){const g=document.createElement('i');g.className='gx';g.textContent=(ex>0?' +':' ')+ex;bb.appendChild(g)}}const p=document.createElement('button');p.className='plus';p.textContent='+';p.setAttribute('aria-label',n+' 加 1');p.disabled=P.pts<=0;p.onclick=()=>{P.b[k]++;P.pts--;sheet('stats')};r.appendChild(p)});
-    const der=h('div',undefined,'der'),pc=x=>Math.round(x*100),sp=x=>+(1/x).toFixed(2);[['物理攻击',d0.atk,d.atk-d0.atk],['魔法攻击',d0.matk,d.matk-d0.matk],['防御',d0.def+d0.vdef,d.def+d.vdef-d0.def-d0.vdef],['生命上限',d0.mhp,d.mhp-d0.mhp],['每秒攻击',sp(d0.delay),+(sp(d.delay)-sp(d0.delay)).toFixed(2),d.delay<=.16?'（上限）':''],['闪避',pc(d0.dodge),pc(d.dodge)-pc(d0.dodge),'%'],['暴击',pc(d0.crit),pc(d.crit)-pc(d0.crit),'%'],['物理减伤',pc(pRed(P.lv,d0)),pc(pRed(P.lv,d))-pc(pRed(P.lv,d0)),'%'],['攻击距离',d.range,0,' 格']].forEach(([a,b,x,u])=>{const e=document.createElement('div');e.textContent=a;const v=document.createElement('b');v.textContent=b+(u&&!x?u:'');if(x){const g=document.createElement('i');g.className='gx';g.textContent=(x>0?' +':' ')+x+(u||'');v.appendChild(g)}e.appendChild(v);der.appendChild(e)});
+    [['str','力量','物理攻击'],['agi','敏捷','攻速（练到 99 都还会变快，越高加得越少）、闪避、走路快'],['vit','体质','生命、每下少扣一点伤害、包扎回血'],['int','智力','魔力、魔法攻击']].forEach(([k,n,ds])=>{const r=h('div',undefined,'row');r.innerHTML='<div><span></span><small></small></div><b></b>';r.querySelector('span').textContent=n;r.querySelector('small').textContent=ds;{const bb=r.querySelector('b'),ex=d[k]-P.b[k];bb.textContent=P.b[k];if(ex){const g=document.createElement('i');g.className='gn';g.textContent=(ex>0?' +':' ')+ex;bb.appendChild(g)}}const p=document.createElement('button');p.className='plus';p.textContent='+';p.setAttribute('aria-label',n+' 加 1');p.disabled=P.pts<=0;p.onclick=()=>{P.b[k]++;P.pts--;sheet('stats')};r.appendChild(p)});
+    const der=h('div',undefined,'der'),pc=x=>Math.round(x*100),sp=x=>+(1/x).toFixed(2);[['物理攻击',d0.atk,d.atk-d0.atk],['魔法攻击',d0.matk,d.matk-d0.matk],['防御',d0.def+d0.vdef,d.def+d.vdef-d0.def-d0.vdef],['生命上限',d0.mhp,d.mhp-d0.mhp],['每秒攻击',sp(d0.delay),+(sp(d.delay)-sp(d0.delay)).toFixed(2),d.delay<=.16?'（上限）':''],['闪避',pc(d0.dodge),pc(d.dodge)-pc(d0.dodge),'%'],['暴击',pc(d0.crit),pc(d.crit)-pc(d0.crit),'%'],['物理减伤',pc(pRed(P.lv,d0)),pc(pRed(P.lv,d))-pc(pRed(P.lv,d0)),'%'],['攻击距离',d.range,0,' 格']].forEach(([a,b,x,u])=>{const e=document.createElement('div');e.textContent=a;const v=document.createElement('b');v.textContent=b+(u&&!x?u:'');if(x){const g=document.createElement('i');g.className='gn';g.textContent=(x>0?' +':' ')+x+(u||'');v.appendChild(g)}e.appendChild(v);der.appendChild(e)});
     h('p','物理减伤是对同级怪物算的：装备防御越高减越多，但有上限（铁卫 75%、风猎 55%、星咏 50%）。体质另外每下扣一点固定伤害。').style.fontSize='13px';
-    if(P.pts>0)btn('按职业推荐分配','',()=>{const w=JOBS[P.job].w,seq=[];for(const k in w)for(let q=0;q<w[k];q++)seq.push(k);let q=0;while(P.pts>0){P.b[seq[q%seq.length]]++;P.pts--;q++}sheet('stats')});
+    if(P.pts>0)btn('按职业推荐分配','',()=>{const w=JOBS[P.job].w,seq=[];for(const k in w)for(let q=0;q<w[k];q++)seq.push(k);let q=0;while(P.pts>0){P.b[seq[q%seq.length]]++;P.pts--;q++}toast('已按职业分配 '+q+' 点');sheet('stats')});
     btn('重置属性点（'+resetCost()+' 金币）','alt',()=>sheet('reset2',{k:'st'}));btn('关闭','alt',closeSheet);return}
   if(kind==='cards'){const n=MD.filter(d=>P.cbook[CK(d)]).length,inE={};Object.values(P.eq).concat(P.inv).forEach(it=>it&&(it.sc||[]).forEach(q=>inE[q]=(inE[q]||0)+1));h('h2','卡片');h('p','收集过 '+n+' / '+MD.filter(Boolean).length+' 种，卡片包里 '+cardCnt()+' 张。卡片要插进装备的孔里才有效，而且每张卡只能插一种部位（武器卡插武器、衣服卡插衣服…）。到「装备」点格子，打洞后插卡，拔卡要花金币。首领卡每次只有 0.5% 机率。');const grid=h('div',undefined,'cards');
     MD.forEach(d=>{const q=CK(d),have=P.cbook[q],e=document.createElement('div');e.className='cd'+(have?'':' no');const c=document.createElement('canvas');c.width=168;c.height=168;e.appendChild(c);if(have)portrait(c,d);else{const cc=c.getContext('2d');portrait(c,d);cc.globalCompositeOperation='source-in';cc.fillStyle='rgba(255,255,255,.18)';cc.fillRect(0,0,168,168)}
@@ -1249,13 +1289,13 @@ function sheet0(kind,arg){{const o=$('#ipop');if(o)o.hidden=true}if(kind!=='bag'
     os.forEach(o=>{const e=h('div',undefined,'it');e.innerHTML='<div><span></span><small></small></div>';const pty=!!NET.pt&&o.pt===NET.pt;e.querySelector('span').textContent=o.n+(o.mine?'（你的另一台装置）':'')+(pty?'（队友）':'');e.querySelector('small').textContent='Lv '+o.l+' '+JOBS[o.j].n+' · '+mpWhere(o.m)+(o.dd?' · 倒下了':o.st?' · 坐着休息':'');
       if(!pty){const a=document.createElement('div');a.className='acts';const b=document.createElement('button');if(o.iv===NET.me){b.textContent='接受组队';b.onclick=()=>mpAccept(o)}else if(NET.iv===o.peer){b.textContent='已邀请';b.disabled=true}else{b.textContent='邀请组队';b.onclick=()=>mpInvite(o)}a.appendChild(b);e.appendChild(a)}});
     if(NET.pt&&os.some(o=>o.pt===NET.pt))btn('离开队伍','alt',mpLeave);btn('关闭','alt',closeSheet);return}
-  if(kind==='auto'){h('h2','自动设置');h('p','自动练功会找附近适合你等级的怪打，有魔力就放技能。点地面走路会暂停 4 秒。');
-    [['hp','生命低于多少喝红药水'],['sp','魔力低于多少喝蓝药水']].forEach(([k,n])=>{h('p',n);const c=h('div',undefined,'chips');[0,30,50,70].forEach(v=>{const b=document.createElement('button');b.textContent=v?v+'%':'不喝';b.className=P.ap[k]===v?'on':'';b.onclick=()=>{P.ap[k]=v;save();sheet('auto')};c.appendChild(b)})});
+  if(kind==='auto'){h('h2','自动设置');h('p','自动练功会找附近适合你等级的怪打，有魔力就放技能。用摇杆或点地面走路时会先停一下，停下来后自动接着打。');
+    [['hp','生命低于多少喝红药水'],['sp','魔力低于多少喝蓝药水']].forEach(([k,n])=>{h('p',n);const c=h('div',undefined,'chips');[0,30,50,70].forEach(v=>{const b=document.createElement('button');b.textContent=v?v+'%':'不喝';b.className=P.ap[k]===v?'on':'';b.onclick=()=>{P.ap[k]=v;save();toast('已设定：'+n+' '+b.textContent);sheet('auto')};c.appendChild(b)})});
     h('p','没在打架时先坐下休息，省药水（被打会自动站起来，改用药水）');
-    [['rs','魔力低于多少坐下',[0,20,30,50]],['rh','生命低于多少坐下',[0,30,50,70]],['rf','回到多少站起来',[70,90,100]]].forEach(([k,n,vs])=>{h('p',n);const c=h('div',undefined,'chips');vs.forEach(v=>{const b=document.createElement('button');b.textContent=v?v+'%':'不坐';b.className=(P.ap[k]||0)===v?'on':'';b.onclick=()=>{P.ap[k]=v;save();sheet('auto')};c.appendChild(b)})});
-    h('p','捡到装备时自动卖掉（不进背包，直接换金币）');{const c=h('div',undefined,'chips');[[0,'不卖'],[1,'普通'],[2,'精良以下'],[3,'稀有以下']].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.className=(P.ap.sell||0)===v?'on':'';b.onclick=()=>{P.ap.sell=v;save();sheet('auto')};c.appendChild(b)})}
-    h('p','自动打首领（首领比你高 4 级以内才会去打）');{const c=h('div',undefined,'chips');[[1,'打'],[0,'不打']].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.className=(P.ap.boss!==0?1:0)===v?'on':'';b.onclick=()=>{P.ap.boss=v;save();sheet('auto')};c.appendChild(b)})}
-    btn(P.auto?'关闭自动练功':'打开自动练功','',()=>{P.auto=!P.auto;P.autoHold=0;save();closeSheet()});btn('关闭','alt',closeSheet);return}
+    [['rs','魔力低于多少坐下',[0,20,30,50]],['rh','生命低于多少坐下',[0,30,50,70]],['rf','回到多少站起来',[70,90,100]]].forEach(([k,n,vs])=>{h('p',n);const c=h('div',undefined,'chips');vs.forEach(v=>{const b=document.createElement('button');b.textContent=v?v+'%':'不坐';b.className=(P.ap[k]||0)===v?'on':'';b.onclick=()=>{P.ap[k]=v;save();toast('已设定：'+n+' '+b.textContent);sheet('auto')};c.appendChild(b)})});
+    h('p','捡到装备时自动卖掉（不进背包，直接换金币）');{const c=h('div',undefined,'chips');[[0,'不卖'],[1,'普通'],[2,'精良以下'],[3,'稀有以下']].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.className=(P.ap.sell||0)===v?'on':'';b.onclick=()=>{P.ap.sell=v;save();toast('已设定：自动卖 '+t);sheet('auto')};c.appendChild(b)})}
+    h('p','自动打首领（首领比你高 4 级以内才会去打）');{const c=h('div',undefined,'chips');[[1,'打'],[0,'不打']].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.className=(P.ap.boss!==0?1:0)===v?'on':'';b.onclick=()=>{P.ap.boss=v;save();toast('已设定：首领'+t);sheet('auto')};c.appendChild(b)})}
+    btn(P.auto?'关闭自动练功':'打开自动练功','',()=>{P.auto=!P.auto;P.autoHold=0;save();closeSheet();toast(P.auto?'自动练功已打开':'自动练功已关闭')});btn('关闭','alt',closeSheet);return}
   if(kind==='win'){h('div','通关！','big');h('p','你打倒了古根树王！首领卡片很稀有（每次 0.5% 机率），多打几次碰碰运气。第二章开放：去村里的「秘境·副本」挑战、开神秘箱、精炼装备。首领 90 秒后会复活。','sub');const st=h('div',undefined,'stat');[['用时（分）',(P.played/60).toFixed(1)],['击败',P.kills],['卡片',MD.filter(d=>P.cbook[CK(d)]).length+'/'+MD.filter(Boolean).length]].forEach(([a,b])=>{const e=document.createElement('div');e.innerHTML='<b></b><small></small>';e.querySelector('b').textContent=b;e.querySelector('small').textContent=a;st.appendChild(e)});
     btn('开始第二章','',()=>sheet('hub'));btn('先继续逛逛','alt',closeSheet);btn('从头开始','alt',()=>sheet('reset'));return}
 }
@@ -1355,7 +1395,7 @@ function start(data){let o=data&&(data.v===1||data.v===2||data.v===3)?data:null;
   netBoot(0);
   load(o);fixSk();if(o&&!P.gift2){P.gift2=true;P.gold+=300;P.bpots+=5;setTimeout(()=>toast('第二章礼物：300 金币和 5 瓶蓝药水'),400)}initM();camX=(P.x-P.y)*TW/2*Z;camY=(P.x+P.y)*TH/2*Z;say('欢迎来到风铃原野');sheet('intro',o);requestAnimationFrame(t=>{lastT=t;frame(t)})}
 window.claude?.hot?.snapshot?.(()=>P?saveObj():null);
-window.__G={get now(){return now},set now(v){now=v},bossAct,dangerAt,dodgeStep,get BM(){return BM},get BAN(){return BAN},mitP,mitM,pRed,stAt,kiteStep,migAsp,GS,ASP,AFX,tyOf,equipIt,get EQV(){return EQV},get NET(){return NET},netTick,sitDown,hud,travel,get MS(){return MS},SKL,skPts,skl,actives,fixSk,cast,get P(){return P},get M(){return M},get mode(){return mode},enterTower,leaveTower,enterDungeon,leaveDungeon,dgBuild,dgWave,riftLv,hroll,DGN,useBlue,rollItem,switchSlot,exportCode,importCode,save,update,draw,tap,w2s,useSkill,usePot,doJob,closeSheet,sheet,D,need,get paused(){return paused}};
+window.__G={JOY,atkPick,get ZN(){return ZN},ARENA,SAFE,open,ix,findPath,get now(){return now},set now(v){now=v},bossAct,dangerAt,dodgeStep,get BM(){return BM},get BAN(){return BAN},mitP,mitM,pRed,stAt,kiteStep,migAsp,GS,ASP,AFX,tyOf,equipIt,get EQV(){return EQV},get NET(){return NET},netTick,sitDown,hud,travel,get MS(){return MS},SKL,skPts,skl,actives,fixSk,cast,get P(){return P},get M(){return M},get mode(){return mode},enterTower,leaveTower,enterDungeon,leaveDungeon,dgBuild,dgWave,riftLv,hroll,DGN,useBlue,rollItem,switchSlot,exportCode,importCode,save,update,draw,tap,w2s,useSkill,usePot,doJob,closeSheet,sheet,D,need,get paused(){return paused}};
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
 }
 </script>

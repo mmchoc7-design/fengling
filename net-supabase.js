@@ -46,7 +46,7 @@ addEventListener('pagehide',function(){push(false)});
 /* ---------- 同玩连线（Supabase Realtime broadcast） ---------- */
 var me=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Math.random()).slice(2)+Date.now();
 var others=new Map(),myP={},myObj=null,ch=null,joined=false,connCb=[],peerCb=[],errCb=[],lastSend=0,lastKey='',lastStr='';
-var FAST=300,SLOW=4000,STALE=11000;   // 同地图 0.3 秒一次；不同地图 4 秒一次（省免费额度）
+var FAST=300,SLOW=4000,STALE=20000;   // 同地图 0.3 秒一次；不同地图 4 秒一次（省免费额度）
 function fire(a){a.forEach(function(f){try{f()}catch(e){}})}
 function sendNow(){if(!joined)return;lastSend=Date.now();lastStr=JSON.stringify(myP);lastKey=keyOf(myP);ch.send({type:'broadcast',event:'p',payload:{id:me,d:myP}}).catch(function(){})}
 function keyOf(p){return [p.n,p.j,p.j2,p.l,p.m,p.pt,p.iv,p.dd,p.dg?JSON.stringify(p.dg):''].join('|')}

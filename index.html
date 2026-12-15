@@ -620,12 +620,12 @@ function upM(m,dt){
   else if(d.tower||d.dg){m.chase=!!tg}
   else if(m.sm){m.chase=!!tg&&dist<9&&ARENA(pz)}
   else{if(tg&&!SAFE(pz)&&!ARENA(pz)&&((d.ag&&dist<4.2)||m.prov))m.chase=true;if(!tg||SAFE(pz)||ARENA(pz)){m.chase=false;m.prov=false}
-    if(Math.hypot(m.x-m.hx,m.y-m.hy)>11){m.chase=false;m.prov=false;m.home=true}}
+    if(Math.hypot(m.x-m.hx,m.y-m.hy)>(m.prov?20:16)){m.chase=false;m.prov=false;m.home=true}}
   if(m.chase&&tg){
     const reach=d.boss?1.9:1.05;
     if(d.boss&&bossAct(m,tg,dist,dt)){}
     else if(d.beh&&!d.boss&&beh(m,tg,dist,dt)){}
-    else if(dist>reach){const sp=(d.boss?d.spd:Math.min(d.spd,2.5))*dt;if(d.boss&&!clearLine(m.x,m.y,tg.x,tg.y)){m.bpT=(m.bpT||0)-dt;if(m.bpT<=0||!m.bp||!m.bp.length){m.bpT=.5;m.bp=findPath(m.x,m.y,tg.x,tg.y)||[]}if(m.bp.length){const q=m.bp[0];if(moveTo(m,q[0],q[1],sp)||Math.hypot(q[0]-m.x,q[1]-m.y)<.15)m.bp.shift()}else moveTo(m,tg.x,tg.y,sp)}else{m.bp=null;moveTo(m,tg.x,tg.y,sp)}}
+    else if(dist>reach){const sp=(d.boss?d.spd:dist>4?Math.min(d.spd*1.25,3.3):Math.min(d.spd,2.5))*dt;if(d.boss&&!clearLine(m.x,m.y,tg.x,tg.y)){m.bpT=(m.bpT||0)-dt;if(m.bpT<=0||!m.bp||!m.bp.length){m.bpT=.5;m.bp=findPath(m.x,m.y,tg.x,tg.y)||[]}if(m.bp.length){const q=m.bp[0];if(moveTo(m,q[0],q[1],sp)||Math.hypot(q[0]-m.x,q[1]-m.y)<.15)m.bp.shift()}else moveTo(m,tg.x,tg.y,sp)}else{m.bp=null;moveTo(m,tg.x,tg.y,sp)}}
     else if(m.atkCd<=0){m.atkCd=d.boss?(m.ph===2?1.2:1.8):(d.acd||1.6);m.swing=.22;mHitT(m,tg,d.atk,0)}
     if(d.boss&&!m.bc){if(d.sum||m.ph===2)bossSum(m,dt);m.thT=(m.thT||0)-dt;if(dist>reach+.6&&m.thT<=0){m.thT=2.4;PJ.push({x0:m.x,y0:m.y,x1:tg.x,y1:tg.y,t:0,dur:.3,k:'thorn'});mHitT(m,tg,Math.round(d.atk*.8),0)}m.stT-=dt;if(m.stT<=0&&m.tele<=0){m.tele=1.3;m.stT=7;if(tg.me)say(d.n+'要震地了，快走开！')}
       if(m.tele>0){m.tele-=dt;if(m.tele<=0){shake=.4;FX.push({t:'slam',x:m.x,y:m.y,a:0,dur:.5,r:2.6});NET.tg.forEach(t=>{if(Math.hypot(t.x-m.x,t.y-m.y)<2.6)mHitT(m,t,(d.dg||d.tower)?Math.round(d.atk*1.1):d.f?Math.round(d.atk*(d.f>=2?1.2:.8)):40,1)})}}}
@@ -725,11 +725,19 @@ function autoTick(d,j){
   if(P.ap.hp&&P.hp<d.mhp*P.ap.hp/100&&P.pots>0&&P.potCd<=0&&!(calm&&rh))usePot(true);
   if(P.ap.sp&&P.sp<d.msp*P.ap.sp/100&&P.bpots>0&&P.bpCd<=0&&!(calm&&rs))useBlue(true);
   autoSkills(d);if(JOY.on)return;
+  {const L=folLead();if(L&&L.far&&!isAtk(P.target)){P.target=null;P.lock=null;if(!P.path.length||(P.folP||0)<now){P.folP=now+.6;P.path=route(L.x+rnd(-1,1),L.y+rnd(-1,1));P.autoWalk=true}return}}
   if(!P.path.length||P.kite>0){const T=P.target;if(!(P.lockM&&P.lock&&!P.lock.dead)&&!isAtk(T)){const a=atkPick();if(a&&a!==T){P.target=a;P.repath=0;P.autoWalk=false;if(P.lock&&!P.lockM)P.lock=a}}}
   if(P.target||P.autoHold>0||(P.path.length&&!P.autoWalk))return;
   const a0=P.lockM&&P.lock&&!P.lock.dead?P.lock:atkPick();if(a0){P.target=a0;P.repath=0;P.autoWalk=false;return}
-  let best=null,bd=1e9;M.forEach(m=>{if(m.dead)return;const bOn=P.ap.boss!==0;if(!inRoom()&&(m.d.boss?(!bOn||P.lv<m.d.lv-4):m.d.lv>P.lv+3))return;const dd=Math.hypot(m.x-P.x,m.y-P.y)-(inRoom()?0:m.d.lv*.6)-(m.d.boss?40:0);if(dd<bd){bd=dd;best=m}});
-  if(best){P.target=best;P.repath=0;P.autoWalk=false}}
+  const L=folLead(),ex=autoEx();if(L&&L.far)return;
+  let best=null,bd=1e9;M.forEach(m=>{if(m.dead)return;const bOn=P.ap.boss!==0;if(!inRoom()&&(m.d.boss?(!bOn||P.lv<m.d.lv-4):m.d.lv>P.lv+3))return;if(!m.d.boss&&ex.includes(bn(m.d)))return;if(L&&Math.hypot(m.x-L.x,m.y-L.y)>8)return;const dd=Math.hypot(m.x-P.x,m.y-P.y)+(inRoom()?0:Math.max(0,P.lv-5-m.d.lv)*.3)-(m.d.boss?40:0);if(dd<bd){bd=dd;best=m}});
+  if(best){P.target=best;P.repath=0;P.autoWalk=false}else if(L&&L.d>3&&(P.folP||0)<now){P.folP=now+.6;P.path=route(L.x+rnd(-1,1),L.y+rnd(-1,1));P.autoWalk=true}}
+const bn=d=>(d.fe&&d.base?d.base:d).n;
+const autoEx=()=>{const e=!inRoom()&&P.ap.ex&&P.ap.ex[mode.field];return Array.isArray(e)?e:[]};
+function leader(){if(!netOn()||!NET.pt||NET.pt===NET.me)return null;return netOthers().find(o=>o.peer===NET.pt&&!o.dd)||null}
+function folLead(){if(!P.ap.fol)return null;const o=leader();if(!o)return null;const mm=myMap();
+  if(o.m!==mm){if(o.m>=0&&o.m<FIELDS.length&&!inRoom()&&(P.folT||0)<now){P.folT=now+4;if(P.lv>=(FIELDS[o.m].min||1)){travel(o.m);if(open(o.x+.8,o.y)){P.x=o.x+.8;P.y=o.y}else if(open(o.x,o.y)){P.x=o.x;P.y=o.y}camX=(P.x-P.y)*TW/2*Z;camY=(P.x+P.y)*TH/2*Z;toast('跟着队长到了'+FIELDS[o.m].n)}}else if((P.folT||0)<now){P.folT=now+20;toast(o.m<0||o.m>=1000?'队长进了副本或塔，要自己从「玩法」加入':'等级不够，跟不过去')}return null}
+  const d=Math.hypot(o.x-P.x,o.y-P.y);return{x:o.x,y:o.y,d,far:d>9}}
 function sitDown(){if(P.dead)return;P.sit=true;P.target=null;P.path=[];P.pend=null;P.autoWalk=false;marker=null}
 function skCost(id){return SKL[id].sp(skl(id))}
 function skReady(id){return skl(id)>0&&(P.cds[id]||0)<=0&&P.sp>=skCost(id)}
@@ -790,7 +798,7 @@ function killM(m,kp,kpt){if(!isFollower()&&(m.d.beh==='explode'||m.d.boom))boom(
   if(netOn()&&!soloM()&&m.ix!==undefined)netLog('mk',[m.ix,kp==='me'?NET.me:kp,kpt||'',Math.round(m.x*10),Math.round(m.y*10)]);
   onKill(m,kp,kpt,m.x,m.y)}
 function onKill(m,kp,kpt,x,y){const mine=kp==='me'||(!!NET.me&&kp===NET.me);let n=1,inP=false;m.kd=1;if(mode.dg&&m.d.dgBoss)dgLoot(m);if(mode.rift&&m.d.rift)riftKill(m);
-  if(kpt&&netOn()&&!soloM()){const mm=myMap(),nr=(a,b)=>Math.hypot(a-x,b-y)<=12;inP=NET.pt===kpt&&!P.dead&&nr(P.x,P.y);n=inP?1:0;
+  if(kpt&&netOn()&&!soloM()){const mm=myMap(),nr=()=>true;inP=NET.pt===kpt&&!P.dead&&nr(P.x,P.y);n=inP?1:0;
     NET.others.forEach(o=>{if(o.ok&&o.pt===kpt&&o.m===mm&&!o.dd&&nr(o.x,o.y))n++});n=Math.max(1,n)}
   if(!mine&&!inP)return;
   let e=m.d.exp;if(n>1)e=Math.ceil(e*(1+.2*(n-1))/n);if(P.lv>=m.d.lv+6)e=Math.ceil(e*.4);{const X=GS().ex;if(X)e=Math.ceil(e*(1+X/100))}gainExp(e);
@@ -1018,7 +1026,7 @@ function draw(){
   if(!inRoom())M.forEach(m=>{if(!m.dead||!m.d.boss)return;const p=m.d.pos||BOSSPOS,[sx,sy]=w2s(p[0],p[1]);if(sx<-200||sx>W+200||sy<-200||sy>H+200)return;objs.push({d:p[0]+p[1],f:()=>label(sx,sy-10*Z,m.d.n+(isFollower()?' 等待复活':' '+fmtT(m.respawn)+'后复活'))})});
   M.forEach(m=>{if(m.dead)return;const[sx,sy]=w2s(m.x,m.y);if(sx<-120||sx>W+120||sy<-160||sy>H+60)return;objs.push({d:m.x+m.y,f:()=>{const es=m.d.fe?1.25:m.d.elite?(m.d.k==='boss'?.75:1.4):1;if(m.d.fe){const p=.55+Math.sin(now*4)*.15;g.fillStyle='rgba(255,210,80,'+(p*.45)+')';g.beginPath();g.ellipse(sx,sy,20*Z,9*Z,0,0,6.28);g.fill();g.strokeStyle='rgba(255,200,60,'+p+')';g.lineWidth=2*Z;g.stroke()}mon(g,m,sx,sy,Z*es);mbar(m,sx,sy,es)}})});
   if(!P.dead){const[sx,sy]=w2s(P.x,P.y);objs.push({d:P.x+P.y,f:()=>{if(P.sit)sitHero(sx,sy,P.job,P.flip);else hero(g,sx,sy,Z,P.job,P.flip,P.moving?Math.abs(Math.sin(P.anim*9))*2.5:Math.sin(now*2)*.6,P.swing,false);if(skl('hawk')&&!(P.hawkT>0))bird(sx+Math.cos(now*1.6)*20*Z,sy-64*Z+Math.sin(now*3.2)*5*Z,Z,Math.sin(now*1.6)<0)}})}
-  if(netOn()&&!soloM()){const mm=myMap(),tn=Date.now();NET.others.forEach(o=>{if(!o.ok||o.m!==mm||o.dd||tn-o.hbAt>6000)return;const[sx,sy]=w2s(o.rx,o.ry);if(sx<-80||sx>W+80||sy<-120||sy>H+60)return;objs.push({d:o.rx+o.ry,f:()=>drawOther(o,sx,sy)})})}
+  if(netOn()&&!soloM()){const mm=myMap(),tn=Date.now();NET.others.forEach(o=>{if(!o.ok||o.m!==mm||o.dd||tn-o.hbAt>15000)return;const[sx,sy]=w2s(o.rx,o.ry);if(sx<-80||sx>W+80||sy<-120||sy>H+60)return;objs.push({d:o.rx+o.ry,f:()=>drawOther(o,sx,sy)})})}
   objs.sort((a,b)=>a.d-b.d).forEach(o=>o.f());
   // projectiles
   PJ.forEach(p=>{if(p.t<0)return;const k=Math.min(1,p.t/p.dur),[ax,ay]=w2s(p.x0,p.y0),[bx,by]=w2s(p.x1,p.y1),x=ax+(bx-ax)*k,y=ay-22*Z+(by-ay)*k;if(p.k==='thorn'){circ(g,x,y,6*Z,'#5a3a22');circ(g,x,y,3*Z,'#9a6a3a')}else if(p.k==='fire'){circ(g,x,y,7*Z,'rgba(255,140,40,.45)');circ(g,x,y,4*Z,'#ffb03a');circ(g,x,y,2*Z,'#fff3b0')}else if(p.k==='orb'){circ(g,x,y,7*Z,'rgba(170,110,255,.4)');circ(g,x,y,4*Z,'#b08aff');circ(g,x,y,1.8*Z,'#fff')}else if(p.k==='hawk'){bird(x,y-8*Z*(1-k),Z*1.2,bx<ax)}else if(p.k==='arrow'){g.strokeStyle='#fff3d0';g.lineWidth=2*Z;const a=Math.atan2(by-ay,bx-ax);g.beginPath();g.moveTo(x,y);g.lineTo(x-Math.cos(a)*12*Z,y-Math.sin(a)*12*Z);g.stroke()}else{circ(g,x,y,5*Z,'#ffe066');circ(g,x,y,2.5*Z,'#fff')}});
@@ -1294,6 +1302,8 @@ function sheet0(kind,arg){{const o=$('#ipop');if(o)o.hidden=true}if(kind!=='bag'
     h('p','没在打架时先坐下休息，省药水（被打会自动站起来，改用药水）');
     [['rs','魔力低于多少坐下',[0,20,30,50]],['rh','生命低于多少坐下',[0,30,50,70]],['rf','回到多少站起来',[70,90,100]]].forEach(([k,n,vs])=>{h('p',n);const c=h('div',undefined,'chips');vs.forEach(v=>{const b=document.createElement('button');b.textContent=v?v+'%':'不坐';b.className=(P.ap[k]||0)===v?'on':'';b.onclick=()=>{P.ap[k]=v;save();toast('已设定：'+n+' '+b.textContent);sheet('auto')};c.appendChild(b)})});
     h('p','捡到装备时自动卖掉（不进背包，直接换金币）');{const c=h('div',undefined,'chips');[[0,'不卖'],[1,'普通'],[2,'精良以下'],[3,'稀有以下']].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.className=(P.ap.sell||0)===v?'on':'';b.onclick=()=>{P.ap.sell=v;save();toast('已设定：自动卖 '+t);sheet('auto')};c.appendChild(b)})}
+    if(!inRoom()){const f=mode.field,names=[...new Set(M.filter(m=>m.d&&!m.d.boss).map(m=>bn(m.d)))];if(names.length){h('p','要打的怪（'+FIELDS[f].n+'，没勾的只在它打你时还手）');const c=h('div',undefined,'chips');names.forEach(n=>{const ex=autoEx(),b=document.createElement('button');b.textContent=(ex.includes(n)?'○ ':'✓ ')+n;b.className=ex.includes(n)?'':'on';b.onclick=()=>{P.ap.ex=P.ap.ex&&typeof P.ap.ex==='object'?P.ap.ex:{};const a=autoEx().slice(),i=a.indexOf(n);if(i>=0)a.splice(i,1);else{if(a.length>=names.length-1){toast('至少要留一种怪');return}a.push(n)}P.ap.ex[f]=a;save();toast((i>=0?'会打 ':'不主动打 ')+n);sheet('auto')};c.appendChild(b)})}}
+    h('p','组队时跟随队长（挂机只在队长附近打，队长换地图会跟过去）');{const c=h('div',undefined,'chips');[[1,'跟随'],[0,'不跟']].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.className=(P.ap.fol?1:0)===v?'on':'';b.onclick=()=>{P.ap.fol=v;save();toast(v?(leader()?'已设定：跟随队长':'已设定：跟随队长（组队后生效）'):'已设定：不跟随');sheet('auto')};c.appendChild(b)})}
     h('p','自动打首领（首领比你高 4 级以内才会去打）');{const c=h('div',undefined,'chips');[[1,'打'],[0,'不打']].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.className=(P.ap.boss!==0?1:0)===v?'on':'';b.onclick=()=>{P.ap.boss=v;save();toast('已设定：首领'+t);sheet('auto')};c.appendChild(b)})}
     btn(P.auto?'关闭自动练功':'打开自动练功','',()=>{P.auto=!P.auto;P.autoHold=0;save();closeSheet();toast(P.auto?'自动练功已打开':'自动练功已关闭')});btn('关闭','alt',closeSheet);return}
   if(kind==='win'){h('div','通关！','big');h('p','你打倒了古根树王！首领卡片很稀有（每次 0.5% 机率），多打几次碰碰运气。第二章开放：去村里的「秘境·副本」挑战、开神秘箱、精炼装备。首领 90 秒后会复活。','sub');const st=h('div',undefined,'stat');[['用时（分）',(P.played/60).toFixed(1)],['击败',P.kills],['卡片',MD.filter(d=>P.cbook[CK(d)]).length+'/'+MD.filter(Boolean).length]].forEach(([a,b])=>{const e=document.createElement('div');e.innerHTML='<b></b><small></small>';e.querySelector('b').textContent=b;e.querySelector('small').textContent=a;st.appendChild(e)});
@@ -1315,7 +1325,9 @@ $('#bSit').onclick=()=>{if(paused||P.dead)return;if(P.sit){P.sit=false}else{sitD
 $('#bAuto').onclick=()=>{if(paused||P.dead)return;P.auto=!P.auto;P.autoHold=0;save();toast(P.auto?'自动练功：开（会自动喝药，菜单里可调）':'自动练功：关')};
 MO.addEventListener('pointerdown',e=>{if(e.target===MO&&sheetKind!=='intro'&&sheetKind!=='dead'&&sheetKind!=='reset')closeSheet()});
 window.addEventListener('keydown',e=>{if(e.key==='1'||e.key===' ')useSkill();else if('4567'.includes(e.key)&&e.key.length===1){const b=document.querySelectorAll('#skr .sb')[+e.key-4];b&&b.click()}else if(e.key==='2')usePot();else if(e.key==='3')useBlue();else if(e.key==='r'||e.key==='R')$('#bSit').click();else if(e.key==='Escape'&&sheetKind&&sheetKind!=='intro'&&sheetKind!=='dead')closeSheet()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else lastT=performance.now()});
+setInterval(()=>{if(document.hidden&&NET.room&&P){try{netTick(1.01)}catch(e){}}},1000);
+{const TID=Math.random().toString(36).slice(2),OK=()=>'flopen-'+slot;let warned=0;setInterval(()=>{try{const v=JSON.parse(localStorage.getItem(OK())||'null');if(v&&v.id!==TID&&Date.now()-v.t<5000&&!document.hidden){if(Date.now()-warned>30000){warned=Date.now();toast('存档 '+slot+' 在另一个分页也开着，两边会互相盖掉进度。请在其中一边换别的存档。')}}if(!document.hidden)localStorage.setItem(OK(),JSON.stringify({id:TID,t:Date.now()}))}catch(e){}},2000)}
 
 /* ---------- multiplayer (room presence only) ---------- */
 const NET={dg:null,st:'wait',err:'',room:null,me:null,others:new Map(),tg:[],hostPeer:null,seq:0,logs:{h:[],mk:[],mh:[]},hb:0,hbT:0,sendT:0,mt:0,pt:'',iv:'',nick:'',busy:false,claim:false,listKey:''};
@@ -1323,7 +1335,8 @@ try{NET.nick=(localStorage.getItem(SAVE+'-nick')||'').slice(0,10)}catch(e){}
 if(!NET.nick){NET.nick='冒险者'+(100+Math.floor(Math.random()*900));try{localStorage.setItem(SAVE+'-nick',NET.nick)}catch(e){}}
 function netOn(){return!!(NET.room&&NET.me&&NET.room.connected())}
 function myMap(){return mode.tower?-1:mode.dg?mode.dg.mid:mode.field}
-function fresh(o){return Date.now()-o.hbAt<3500}
+function fresh(o){return Date.now()-o.hbAt<15000}
+function liveP(o){return Date.now()-o.hbAt<3500&&!o.pz}
 function netOthers(){return[...NET.others.values()].filter(o=>o.ok&&fresh(o))}
 function netBusy(){if(!netOn()||soloM())return false;const mm=myMap();return netOthers().some(o=>o.m===mm)}
 function isFollower(){return netOn()&&!soloM()&&!!NET.hostPeer&&NET.hostPeer!==NET.me}
@@ -1360,7 +1373,7 @@ function applySnap(a){if(!Array.isArray(a)||a.length!==M.length)return;
     const hp=num(s[2],1,1000,1000)/1000*m.d.hp;m.hp=m.lh&&now-m.lh<.5?Math.min(m.hp,hp):hp;
     m.flip=!!(f&1);m.chase=!!(f&2);if(f&4&&m.swing<=0)m.swing=.22;m.stun=f&8?.1:0;if(f&16&&m.flash<=0)m.flash=.12;m.tele=(m.d.boss||m.d.sr)?num(s[4],0,20,0)/10:0;if(m.d.boss){m.cs=s[5]===1?1:0;m.cx=num(s[6],-100,100,0)/100;m.cy=num(s[7],-100,100,0)/100;m.fb=Array.isArray(s[8])?s[8].filter(Array.isArray).slice(0,8).map(e=>({x:num(e[0],0,MW*10,0)/10,y:num(e[1],0,MH*10,0)/10,t:num(e[2],0,30,0)/10,T:1.3,r:1.3})):[]}})}
 function myPres(){const d=D(),host=NET.hostPeer===NET.me&&NET.busy,cut=now-4,pick=(k,n)=>NET.logs[k].filter(x=>x.t>=cut).slice(-n).map(x=>x.e);
-  return{v:1,n:NET.nick,j:P.job,j2:P.job2?1:0,hk:skl('hawk')?1:0,l:P.lv,m:myMap(),x:Math.round(P.x*100),y:Math.round(P.y*100),fl:P.flip?1:0,mv:P.moving?1:0,sw:P.swing>0?1:0,dd:P.dead?1:0,st:P.sit?1:0,pz:paused?1:0,
+  return{v:1,n:NET.nick,j:P.job,j2:P.job2?1:0,hk:skl('hawk')?1:0,l:P.lv,m:myMap(),x:Math.round(P.x*100),y:Math.round(P.y*100),fl:P.flip?1:0,mv:P.moving?1:0,sw:P.swing>0?1:0,dd:P.dead?1:0,st:P.sit?1:0,pz:(paused||document.hidden)?1:0,
     hp:Math.round(Math.max(0,Math.min(1,P.hp/d.mhp))*100),pt:NET.pt,iv:NET.iv,hb:NET.hb,mt:Math.floor(NET.mt),h:pick('h',16),
     mf:host?myMap():null,ms:host?snapM():null,dg:NET.dg||null,mk:pick('mk',10),mh:pick('mh',12)}}
 function netTick(dt){if(!NET.room||!P)return;const R=NET.room;let ps;try{ps=R.peers()}catch(e){return}
@@ -1371,7 +1384,7 @@ function netTick(dt){if(!NET.room||!P)return;const R=NET.room;let ps;try{ps=R.pe
   const on=netOn(),mm=myMap(),was=NET.hostPeer;
   if(!on||mm<0){NET.hostPeer=null;NET.busy=false}
   else{const el=netOthers().filter(o=>o.m===mm);NET.busy=el.length>0;
-    const cand=el.map(o=>({p:o.peer,c:!!o.ms&&o.mf===mm,t:o.mt}));cand.push({p:NET.me,c:NET.claim,t:NET.mt});
+    const cand=el.filter(liveP).map(o=>({p:o.peer,c:!!o.ms&&o.mf===mm,t:o.mt}));if(!document.hidden||!cand.length)cand.push({p:NET.me,c:NET.claim&&!document.hidden,t:NET.mt});
     cand.sort((a,b)=>(b.c-a.c)||(b.t-a.t)||(a.p<b.p?-1:a.p>b.p?1:0));NET.hostPeer=cand[0].p;NET.claim=NET.hostPeer===NET.me&&NET.busy;
     if(was&&was!==NET.me&&NET.hostPeer===NET.me)M.forEach(m=>{if(m.dead)m.respawn=8;m.pd=0;m.tx=undefined})}
   NET.others.forEach(o=>{if(!o.ok)return;const k=Math.min(1,dt*10);if(Math.hypot(o.x-o.rx,o.y-o.ry)>4){o.rx=o.x;o.ry=o.y}else{o.rx+=(o.x-o.rx)*k;o.ry+=(o.y-o.ry)*k}});
@@ -1395,7 +1408,7 @@ function start(data){let o=data&&(data.v===1||data.v===2||data.v===3)?data:null;
   netBoot(0);
   load(o);fixSk();if(o&&!P.gift2){P.gift2=true;P.gold+=300;P.bpots+=5;setTimeout(()=>toast('第二章礼物：300 金币和 5 瓶蓝药水'),400)}initM();camX=(P.x-P.y)*TW/2*Z;camY=(P.x+P.y)*TH/2*Z;say('欢迎来到风铃原野');sheet('intro',o);requestAnimationFrame(t=>{lastT=t;frame(t)})}
 window.claude?.hot?.snapshot?.(()=>P?saveObj():null);
-window.__G={JOY,atkPick,get ZN(){return ZN},ARENA,SAFE,open,ix,findPath,get now(){return now},set now(v){now=v},bossAct,dangerAt,dodgeStep,get BM(){return BM},get BAN(){return BAN},mitP,mitM,pRed,stAt,kiteStep,migAsp,GS,ASP,AFX,tyOf,equipIt,get EQV(){return EQV},get NET(){return NET},netTick,sitDown,hud,travel,get MS(){return MS},SKL,skPts,skl,actives,fixSk,cast,get P(){return P},get M(){return M},get mode(){return mode},enterTower,leaveTower,enterDungeon,leaveDungeon,dgBuild,dgWave,riftLv,hroll,DGN,useBlue,rollItem,switchSlot,exportCode,importCode,save,update,draw,tap,w2s,useSkill,usePot,doJob,closeSheet,sheet,D,need,get paused(){return paused}};
+window.__G={isAtk,JOY,leader,folLead,autoEx,atkPick,get ZN(){return ZN},ARENA,SAFE,open,ix,findPath,get now(){return now},set now(v){now=v},bossAct,dangerAt,dodgeStep,get BM(){return BM},get BAN(){return BAN},mitP,mitM,pRed,stAt,kiteStep,migAsp,GS,ASP,AFX,tyOf,equipIt,get EQV(){return EQV},get NET(){return NET},netTick,sitDown,hud,travel,get MS(){return MS},SKL,skPts,skl,actives,fixSk,cast,get P(){return P},get M(){return M},get mode(){return mode},enterTower,leaveTower,enterDungeon,leaveDungeon,dgBuild,dgWave,riftLv,hroll,DGN,useBlue,rollItem,switchSlot,exportCode,importCode,save,update,draw,tap,w2s,useSkill,usePot,doJob,closeSheet,sheet,D,need,get paused(){return paused}};
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
 }
 </script>

@@ -1024,25 +1024,25 @@ function upM(m,dt){
   const d=m.d;
   if(m.dead){if(!d.tower&&!d.dg&&(m.respawn-=dt)<=0)spawnM(m);return}
   m.flash-=dt;m.atkCd-=dt;m.anim+=dt;m.swing-=dt;
-  if(d.boss){if(m.lhp!==undefined&&m.hp<m.lhp)m.hitAt=now;m.lhp=m.hp}
+  if(m.lhp!==undefined&&m.hp<m.lhp)m.hitAt=now;m.lhp=m.hp;
   if(m.stun>0){m.stun-=dt;return}
   const tg=pickT(m),dist=tg?Math.hypot(tg.x-m.x,tg.y-m.y):99,pz=tg?tg.z:0;
   if(d.boss&&!d.tower&&!d.dg){const lh=Math.hypot(m.x-m.hx,m.y-m.hy);if(!m.ret&&(lh>=22||((m.prov||m.chase)&&tg&&SAFE(pz)))){m.ret=1;txt(m.x,m.y-1.2,'返回','#ffd27a',1)}if(m.ret){m.chase=false;m.prov=false;m.fr=0;m.bc=0;m.lp=0;m.tele=0;m.rtt=(m.rtt||0)+dt;const rs=mSpd(d)*1.6*dt;if(m.rtt>5){FX.push({t:'puff',x:m.x,y:m.y,a:0,dur:.5});m.x=m.hx;m.y=m.hy}else if(clearLine(m.x,m.y,m.hx,m.hy)){m.bp=null;moveTo(m,m.hx,m.hy,rs)}else{if(!m.bp||!m.bp.length)m.bp=findPath(m.x,m.y,m.hx,m.hy)||[];if(m.bp.length){const q=m.bp[0];if(moveTo(m,q[0],q[1],rs)||Math.hypot(q[0]-m.x,q[1]-m.y)<.15)m.bp.shift()}else m.rtt=9}if(Math.hypot(m.x-m.hx,m.y-m.hy)<1){m.ret=0;m.rtt=0;m.bp=null}return}m.chase=!!tg&&!SAFE(pz)&&((ARENA(pz)&&dist<8)||(m.prov&&dist<13)||(m.chase&&dist<11));if(!tg||dist>15||SAFE(pz))m.prov=false}
   else if(d.tower||d.dg){m.chase=!!tg&&!m.slp}
   else if(m.sm){m.chase=!!tg&&dist<9&&ARENA(pz)}
   else{if(tg&&!SAFE(pz)&&!ARENA(pz)&&((d.ag&&dist<4.2)||m.prov))m.chase=true;if(!tg||SAFE(pz)||ARENA(pz)){m.chase=false;m.prov=false}
-    if(Math.hypot(m.x-m.hx,m.y-m.hy)>(m.prov?20:16)){m.chase=false;m.prov=false;m.home=true}}
+    if(Math.hypot(m.x-m.hx,m.y-m.hy)>(m.prov?20:16)){m.chase=false;m.prov=false;m.home=true;m.hmT=0}}
   if(m.chase&&tg){
     const reach=d.boss?1.9:1.05;
     if(d.boss&&bossAct(m,tg,dist,dt)){}
     else if(d.beh&&!d.boss&&beh(m,tg,dist,dt)){}
-    else if(dist>reach){const sp=mSpd(d)*(d.boss?1+Math.min(.35,(m.fr||0)*.05):dist>4?1:.9)*dt;if((d.boss||m.blk>.25||(m.bp&&m.bp.length))&&!clearLine(m.x,m.y,tg.x,tg.y)){m.bpT=(m.bpT||0)-dt;if(m.bpT<=0||!m.bp||!m.bp.length){m.bpT=.5;m.bp=findPath(m.x,m.y,tg.x,tg.y)||[]}if(m.bp.length){const q=m.bp[0];if(moveTo(m,q[0],q[1],sp)||Math.hypot(q[0]-m.x,q[1]-m.y)<.15)m.bp.shift()}else moveTo(m,tg.x,tg.y,sp)}else{m.bp=null;const ox=m.x,oy=m.y;moveTo(m,tg.x,tg.y,sp);m.blk=Math.hypot(m.x-ox,m.y-oy)<sp*.4?(m.blk||0)+dt:Math.max(0,(m.blk||0)-dt);if(m.blk>3&&!d.boss&&!d.tower&&!d.dg){m.blk=0;m.chase=false;m.prov=false;m.home=true}}}
+    else if(dist>reach){const sp=mSpd(d)*(d.boss?1+Math.min(.35,(m.fr||0)*.05):dist>4?1:.9)*dt;if((d.boss||m.blk>.25||(m.bp&&m.bp.length))&&!clearLine(m.x,m.y,tg.x,tg.y)){m.bpT=(m.bpT||0)-dt;if(m.bpT<=0||!m.bp||!m.bp.length){m.bpT=.5;m.bp=findPath(m.x,m.y,tg.x,tg.y)||[]}if(m.bp.length){const q=m.bp[0];if(moveTo(m,q[0],q[1],sp)||Math.hypot(q[0]-m.x,q[1]-m.y)<.15)m.bp.shift()}else moveTo(m,tg.x,tg.y,sp)}else{m.bp=null;const ox=m.x,oy=m.y;moveTo(m,tg.x,tg.y,sp);m.blk=Math.hypot(m.x-ox,m.y-oy)<sp*.4?(m.blk||0)+dt:Math.max(0,(m.blk||0)-dt);if(m.blk>3&&!d.boss&&!d.tower&&!d.dg){m.blk=0;m.chase=false;m.prov=false;m.home=true;m.hmT=0}}}
     else if(m.atkCd<=0){m.atkCd=d.boss?((d.tower||d.dg)?(m.ph===2?1.2:1.8):(m.ph===2?1.5:2.2)):(d.acd||1.6);m.swing=.22;mHitT(m,tg,d.atk,0)}
     if(d.boss&&!m.bc){if(d.sum||m.ph===2)bossSum(m,dt);m.thT=(m.thT||0)-dt;if(dist>reach+.6&&m.thT<=0&&!m.lp){m.thT=d.thCd||(m.ph===2?2.2:2.8);if(tg.me){PJ.push({x0:m.x,y0:m.y,x1:tg.x,y1:tg.y,t:-.4,dur:.3,k:'thorn'});BM.push({x:tg.x,y:tg.y,t:.7,T:.7,r:1.1,atk:Math.round(d.atk*.6),d,o:m})}else{PJ.push({x0:m.x,y0:m.y,x1:tg.x,y1:tg.y,t:0,dur:.3,k:'thorn'});mHitT(m,tg,Math.round(d.atk*.8),0)}}m.stT-=dt;if(m.stT<=0&&m.tele<=0){m.tele=1.3;m.stT=7;if(tg.me)say(d.n+'要震地了，快走开！')}
       if(m.tele>0){m.tele-=dt;if(m.tele<=0){shake=.4;FX.push({t:'slam',x:m.x,y:m.y,a:0,dur:.5,r:d.slR||2.6});NET.tg.forEach(t=>{if(Math.hypot(t.x-m.x,t.y-m.y)<(d.slR||2.6))mHitT(m,t,(d.dg||d.tower)?Math.round(d.atk*1.1):Math.round(d.atk*(d.f>=2?1.2:.8)),1)})}}}
   }else{
     m.chase=false;m.cs=0;if(!d.boss)m.tele=0;
-    if(m.home){if(moveTo(m,m.hx,m.hy,mSpd(d)*dt*1.1)){m.home=false}m.hp=Math.min(d.hp,m.hp+d.hp*.3*dt);return}
+    if(m.home){m.hmT=(m.hmT||0)+dt;if(moveTo(m,m.hx,m.hy,mSpd(d)*dt*1.1)){m.home=false;m.hmT=0}else if(m.hmT>6){FX.push({t:'puff',x:m.x,y:m.y,a:0,dur:.5});m.x=m.hx;m.y=m.hy;m.home=false;m.hmT=0;m.bp=null}if(now-(m.hitAt||-99)>4)m.hp=Math.min(d.hp,m.hp+d.hp*.3*dt);return}
     if(d.boss){m.tele=0;m.fr=0;if(!m.prov&&now-(m.hitAt||0)>8)m.hp=Math.min(d.hp,m.hp+d.hp*.01*dt);if(Math.hypot(m.x-m.hx,m.y-m.hy)>.3)moveTo(m,m.hx,m.hy,mSpd(d)*.6*dt);return}
     m.wt-=dt;if(m.wt<=0){m.wt=rnd(2,5);const a=Math.random()*6.28,r=Math.random()*2.5;m.dest=[m.hx+Math.cos(a)*r,m.hy+Math.sin(a)*r]}
     if(m.dest&&moveTo(m,m.dest[0],m.dest[1],mSpd(d)*dt*.35))m.dest=null;
@@ -1063,7 +1063,7 @@ function beh(m,tg,dist,dt){const d=m.d,b=d.beh,away=k=>{const L=Math.max(.01,dis
     if(dist<=d.rng+.3&&m.atkCd<=0&&clearLine(m.x,m.y,tg.x,tg.y)){m.atkCd=d.acd||2;m.swing=.22;PJ.push({x0:m.x,y0:m.y,x1:tg.x,y1:tg.y,t:0,dur:.35,k:d.pj});mHitT(m,tg,d.atk,0)}
     return true}
   return false}
-function support(m){const d=m.d;if(d.beh==='heal'){let n=0;M.forEach(q=>{if(q.dead||q===m||q.d.boss||q.hp>=q.d.hp*.9||Math.hypot(q.x-m.x,q.y-m.y)>5)return;q.hp=Math.min(q.d.hp,q.hp+q.d.hp*.15);FX.push({t:'heal',x:q.x,y:q.y,a:0,dur:.8,c:'190,140,255'});n++});if(n){m.swing=.3;return true}return false}
+function support(m){const d=m.d;if(d.beh==='heal'){let n=0;M.forEach(q=>{if(q.dead||q===m||q.d.boss||q.hp>=q.d.hp*.9||Math.hypot(q.x-m.x,q.y-m.y)>5||(q.hlT||0)>now)return;q.hlT=now+8;q.hp=Math.min(q.d.hp,q.hp+q.d.hp*(q.d.fe?.08:.15));FX.push({t:'heal',x:q.x,y:q.y,a:0,dur:.8,c:'190,140,255'});n++});if(n){m.swing=.3;return true}return false}
   const q=M.find(q=>q.dead&&!q.d.boss&&!q.d.dg&&!q.d.tower&&q.d.z===d.z&&q!==m);if(!q)return false;spawnM(q);for(let k=0;k<12;k++){const x=m.x+rnd(-1.5,1.5),y=m.y+rnd(-1.5,1.5);if(mOpen(q,x,y)){q.x=q.hx=x;q.y=q.hy=y;break}}if(q.d.fe)q.d=q.d.base,q.hp=q.d.hp;q.prov=true;q.chase=true;FX.push({t:'puff',x:q.x,y:q.y,a:0,dur:.6});m.swing=.3;return true}
 function bossSum(m,dt){m.smT=(m.smT===undefined?6:m.smT)-dt;if(m.smT>0)return;m.smT=12;if(M.filter(q=>!q.dead&&q.sm).length>=3)return;const z=m.d.z-1;let n=0;for(const q of M){if(n>=2)break;if(!q.dead||q.d.boss||q.d.dg||q.d.tower||q.d.z!==z)continue;spawnM(q);let ok=false;for(let k=0;k<16&&!ok;k++){const a=Math.random()*6.28,r=rnd(1.5,2.6),x=m.x+Math.cos(a)*r,y=m.y+Math.sin(a)*r;q.sm=1;if(mOpen(q,x,y)){q.x=q.hx=x;q.y=q.hy=y;ok=true}}if(!ok){q.sm=0;continue}if(q.d.fe){q.d=q.d.base;q.hp=q.d.hp}q.prov=true;q.chase=true;FX.push({t:'puff',x:q.x,y:q.y,a:0,dur:.6});n++}if(n&&NET.tg.some(t=>t.me))say(m.d.n+'叫来了手下！')}
 let BM=[],BAN=null;
@@ -1138,7 +1138,10 @@ function upP(dt){
 const isAtk=m=>m&&!m.dead&&m.aT!==undefined&&now-m.aT<3&&Math.hypot(m.x-P.x,m.y-P.y)<11;
 function atkPick(){let b=null,bd=1e9;M.forEach(m=>{if(!isAtk(m)||(m.d.boss&&(m.unr||0)>now))return;const q=Math.hypot(m.x-P.x,m.y-P.y);if(q<bd){bd=q;b=m}});return b}
 function bossFail(T){if(!T||!T.d.boss||inRoom())return;T.bt=null;T.fails=(T.fails||0)+1;if(T.fails>=2){T.fails=0;T.unr=now+180;if(P.target===T){P.target=null;P.pend=null}if(P.lock===T)P.lock=null;toast('暂时打不过'+T.d.n+'，自动挂机先打别的怪，3 分钟后再试');say('自动挂机：暂时跳过'+T.d.n)}}
-function autoTick(d,j){if(P.ap.buy!==false&&(P.abT||0)<now){P.abT=now+5;for(const[k,c,n]of[['pots',lvP(REDP),'红'],['bpots',lvP(BLUEP),'蓝']])if(P[k]<=2&&P.gold>=c*20){P.gold-=c*20;P[k]+=20;toast('自动补了 20 瓶'+n+'药水，-'+c*20+' 金币')}}
+/* 自动练功：打了 12 秒血都没降，就先换别的怪 */
+function autoGive(){const T=P.target;if(!T||T.dead||!T.d||T.d.boss||inRoom()||T===P.lock){P.pgT=null;return}const dd=Math.hypot(T.x-P.x,T.y-P.y);
+  if(P.pgT!==T||dd>8){P.pgT=T;P.pgH=T.hp;P.pgA=now;return}if(T.hp<P.pgH-1){P.pgH=T.hp;P.pgA=now;return}if(now-P.pgA>12){T.unr=now+20;P.target=null;P.pend=null;P.pgT=null;P.repath=0}}
+function autoTick(d,j){autoGive();if(P.ap.buy!==false&&(P.abT||0)<now){P.abT=now+5;for(const[k,c,n]of[['pots',lvP(REDP),'红'],['bpots',lvP(BLUEP),'蓝']])if(P[k]<=2&&P.gold>=c*20){P.gold-=c*20;P[k]+=20;toast('自动补了 20 瓶'+n+'药水，-'+c*20+' 金币')}}
   const calm=P.hitT>1.2&&!pkBusy()&&!M.some(m=>!m.dead&&((m.chase&&Math.hypot(m.x-P.x,m.y-P.y)<5)||(m.d.boss&&!inRoom()&&!m.ret&&(m.unr||0)<now&&(m.prov||m.chase||m.hp<m.d.hp*.98)&&Math.hypot(m.x-P.x,m.y-P.y)<12))),rs=P.ap.rs||0,rh=P.ap.rh||0,rf=(P.ap.rf||90)/100;
   if(P.sit){if(!calm){P.sit=false}else{if(P.sp>=d.msp*rf-.5&&P.hp>=d.mhp*rf-.5)P.sit=false;return}}
   if(calm&&((rs&&P.sp<d.msp*rs/100)||(rh&&P.hp<d.mhp*rh/100))){sitDown();return}
@@ -2270,7 +2273,7 @@ function applySnap(a){if(!Array.isArray(a)||a.length!==M.length)return;const rt=
     m.flip=!!(f&1);m.chase=!!(f&2);if(f&4&&m.swing<=0)m.swing=.22;m.stun=f&8?.1:0;if(f&16&&m.flash<=0)m.flash=.12;m.tele=(m.d.boss||m.d.sr)?num(s[4],0,20,0)/10:0;if(m.d.boss){m.cs=s[5]===1?1:0;m.cx=num(s[6],-100,100,0)/100;m.cy=num(s[7],-100,100,0)/100;m.fb=Array.isArray(s[8])?s[8].filter(Array.isArray).slice(0,8).map(e=>({x:num(e[0],0,MW*10,0)/10,y:num(e[1],0,MH*10,0)/10,t:num(e[2],0,30,0)/10,T:1.3,r:1.3})):[]}})}
 function myPres(){const d=D(),host=NET.hostPeer===NET.me&&NET.busy,cut=now-4,pick=(k,n)=>NET.logs[k].filter(x=>x.t>=cut).slice(-n).map(x=>x.e);
   return{v:1,n:NET.nick,rb:rbN(),pe:petPe(),j:P.job,j2:P.job2?1:0,hk:skl('hawk')?1:0,l:P.lv,m:myMap(),x:Math.round(P.x*100),y:Math.round(P.y*100),fl:P.flip?1:0,mv:P.moving?1:0,sw:P.swing>0?1:0,vs:Math.round(D().spd*100),ti:P.target&&!P.target.dead&&!soloM()?M.indexOf(P.target):-1,dd:P.dead?1:0,st:P.sit?1:0,pz:(paused||document.hidden)?1:0,
-    hp:Math.round(Math.max(0,Math.min(1,P.hp/d.mhp))*100),pt:NET.pt,iv:NET.iv,hb:NET.hb,mt:Math.floor(NET.mt),h:pick('h',16),
+    hp:Math.round(Math.max(0,Math.min(1,P.hp/d.mhp))*100),pt:NET.pt,iv:NET.iv,hb:NET.hb,mt:Math.floor(NET.mt),h:pick('h',32),
     mf:host?myMap():null,ms:host?snapM():null,dg:NET.dg||null,mk:pick('mk',10),mh:pick('mh',12),ps:NET.pt&&NET.pt===NET.me?P.pset:null,gf:(P.gout||[]).slice(0,1).map(g=>[g.s,g.to,g.k,g.it]),ga:NET.gack||[]}}
 function netTick(dt){if(!NET.room||!P)return;const R=NET.room;let ps;try{ps=R.peers()}catch(e){return}
   if(!NET.me){const me=ps.find(p=>p.sameTab);if(me)NET.me=me.peer}
@@ -2479,6 +2482,7 @@ Object.assign(window.__G,{PK,PK_ST,PK_TB,PK_TM,pkMid,pkOn,pkMap,pkPacks,pkTick,p
 Object.assign(window.__G,{simEq,saveObj,slOf,slSync,slSyncAll,slLoad,slView,refCost,refPct,REF_RATE,petRng,petChance,REF_MAX});
 Object.assign(window.__G,{fuAllRun,cfuPlan,gfuPlan,cdLvs,gmLvs});
 Object.assign(window.__G,{BUILDS,bldSheet,aspHave});
+Object.assign(window.__G,{autoGive,upM});
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
 }
 </script>

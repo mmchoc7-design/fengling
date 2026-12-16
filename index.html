@@ -616,6 +616,30 @@ function gfuSheet(arg){if(!arg||!Array.isArray(arg.gfu))return false;const [k,t]
   if(!p){h('p','现在不能升级：Lv n 要再用 n 颗同种同阶的宝石。');btn('返回','alt',()=>sheet('gem',back));return true}
   const e=h('div',undefined,'tot');e.textContent=gemName(p.id)+(p.l===1?' Lv1':'')+'\nLv'+p.l+' → Lv'+(p.l+1)+'：'+fuDiff({[k]:gemVal(p.id)},{[k]:gemVal(p.nx)},q=>GEMS[q].f('§'))+'\n用掉：宝石袋 '+fuStr(fuCnt(p.mats))+' 同种同阶 · 金币 '+p.fee+'（你有 '+P.gold+'）';
   const b=btn('确定升级','',()=>{if(gfuDo(k,t))sheet('gem',back)});b.disabled=P.gold<p.fee;btn('返回','alt',()=>sheet('gem',back));return true}
+/* 一键合成：卡片（每种同名卡一直合到不能再合）和宝石（同种同阶升级，不升阶）。先算好结果给玩家看，确认后一次做完 */
+function cfuStep(k){const p=cfuPlan(k);if(!p||P.gold<p.fee)return 0;if(p.it&&p.it.sc[p.i]!==cdId(p.k,p.L))return 0;const take=q=>{P.cards[q]--;if(!(P.cards[q]>0))delete P.cards[q]};
+  if(!p.it)take(cdId(p.k,p.L));p.mats.forEach(L=>take(cdId(p.k,L)));P.gold-=p.fee;const nq=cdId(p.k,p.L+1);if(p.it){p.it.sc[p.i]=nq;EQV++}else P.cards[nq]=(P.cards[nq]||0)+1;return p.fee}
+function gfuStep(k,t){const p=gfuPlan(k,t);if(!p||P.gold<p.fee)return 0;P.gold-=p.fee;gemAdd(p.id,-1);p.mats.forEach(l=>gemAdd(gfuId(k,t,l),-1));gemAdd(p.nx,1);return p.fee}
+const cdLvs=k=>{const a=[];for(let L=1;L<=5;L++){const n=Math.max(0,P.cards[cdId(k,L)]|0);for(let j=0;j<n;j++)a.push(L)}cdSocks(k).forEach(s=>a.push(s.L));return a};
+const gmLvs=(k,t)=>{const a=[];for(let l=1;l<=5;l++){const n=Math.max(0,(P.gems||{})[gfuId(k,t,l)]|0);for(let j=0;j<n;j++)a.push(l)}return a};
+function fuAllRun(ty,dry){const its=P.inv.concat(Object.values(P.eq)).filter(it=>it&&Array.isArray(it.sc));
+  const keep=dry?{c:JSON.stringify(P.cards||{}),g:JSON.stringify(P.gems||{}),gold:P.gold,sc:its.map(it=>[it,it.sc.slice()]),eqv:EQV}:null;
+  const jobs=[];if(ty==='cards'){const ks=new Set();Object.keys(P.cards||{}).forEach(q=>{if(P.cards[q]>0)ks.add(cdB(q))});its.forEach(it=>it.sc.forEach(q=>{if(typeof q==='string')ks.add(cdB(q))}));
+      ks.forEach(k=>{const d=CDK(k);if(d)jobs.push({nm:d.c.n,lv:()=>cdLvs(k),st:()=>cfuStep(k),pl:()=>cfuPlan(k)})})}
+    else Object.keys(GEMS).forEach(k=>{for(let t=1;t<=5;t++)if(gmLvs(k,t).length>1)jobs.push({nm:gemName(gfuId(k,t,1)),lv:()=>gmLvs(k,t),st:()=>gfuStep(k,t),pl:()=>gfuPlan(k,t)})});
+  const rows=[];let fee=0,n=0,short=0;
+  jobs.forEach(J=>{const b=J.lv();let m=0,jf=0,f;while(m<200&&(f=J.st())>0){jf+=f;m++}fee+=jf;n+=m;const p=J.pl();if(p&&P.gold<p.fee)short++;if(m)rows.push(J.nm+'：'+fuStr(fuCnt(b))+' → '+fuStr(fuCnt(J.lv()))+'（'+jf+' 金币）')});
+  if(dry){P.cards=JSON.parse(keep.c);P.gems=JSON.parse(keep.g);P.gold=keep.gold;keep.sc.forEach(([it,a])=>{it.sc=a});EQV=keep.eqv}
+  else if(n){EQV++;fixHS();save()}
+  return{rows,fee,n,short}}
+function fuAllBtn(ty,arg){const r=fuAllRun(ty,true),b=btn(r.n?'一键合成（'+r.n+' 次，'+r.fee+' 金币）':'一键合成（现在没有能合成的）','',()=>sheet(ty,Object.assign({},arg||{},{fuAll:1})));b.disabled=!r.n;return b}
+function fuAllSheet(arg,ty){if(!arg||!arg.fuAll)return false;const back=Object.assign({},arg);delete back.fuAll;const r=fuAllRun(ty,true);
+  h('h2',ty==='cards'?'一键合成卡片':'一键升级宝石');
+  if(!r.n){h('p',r.short?'金币不够，现在一次都合成不了。':'现在没有能合成的。');btn('返回','alt',()=>sheet(ty,back));return true}
+  h('p','一共合成 '+r.n+' 次，花 '+r.fee+' 金币（你有 '+P.gold+'）。'+(ty==='cards'?'每种卡都用等级最高的那张当主卡，先用等级低的当材料；插在装备上的卡也会一起升级，不用拔。':'只升宝石等级（同种同阶），不会把 3 颗合成高一阶。'));
+  const e=h('div',undefined,'tot');e.textContent=r.rows.join('\n');
+  if(r.short)h('p','金币不够，还有 '+r.short+' 种没合到底。','sub');
+  btn('确定合成','',()=>{const z=fuAllRun(ty,false);toast('一键合成完成：'+z.n+' 次，花了 '+z.fee+' 金币');sheet(ty,back)});btn('返回','alt',()=>sheet(ty,back));return true}
 const CDK=k=>{k=cdB(k);return MD.find(d=>d&&(d.ck||d.k)===k)};
 const TRIALS=[
  {k:'boss',n:'古根试炼',lv:45,fee:3000,gold:1500,leg:.15,hp:62,atk:1,def:1.3,t:180,mech:{noCh:1,rkN:[2,4],rkCd:[9,6]},adds:null,tip:'震地前会亮红圈，走出去；地上的根刺红圈也要躲。半血后变快。'},
@@ -905,8 +929,8 @@ function gemRow(it,ctx,c,wk){if(!it||!it.gs)return;const gs=ctx.gsub,re=x=>{(ctx
   if(!ks.length){el('div',null,'宝石袋是空的。秘境过关会掉宝石。',ps);return}
   el('div',null,'选一颗镶上（拔下免费，宝石不会坏）：',ps);ks.forEach(s=>{const r=el('div','cr',null,ps),t=el('div',null,null,r);el('b',null,gemName(s)+' ×'+P.gems[s],t);el('small',null,gemEff(s),t);const x=el('button',null,'镶上',r);x.onclick=()=>{if(!gemIn(it,s))return;if(wk)fixHS();toast(gemName(s)+' 镶好了');re(null)}})}
 /* 宝石页 */
-function gemSheet(arg){if(gfuSheet(arg))return;h('h2','宝石');h('p','宝石只在秘境过关时掉。稀有以上的武器和饰品各有 1 个宝石孔，身上最多 3 颗；到装备点 ◇ 镶上，拔下免费。宝石袋 '+gemCnt()+' 颗，金币 '+P.gold+'。');
-  h('p',P.lv>=GEM_UPLV?'合成：3 颗同种同阶 + 金币 → 1 颗高一阶。':GEM_UPLV+' 级开放合成（3 颗同种同阶 → 1 颗高一阶）。','sub');h('p','升级：同种同阶的宝石，Lv n 再用 n 颗（等级不高于它）+ 金币 → Lv n+1，最高 Lv5（效果约 1.3 倍）。升阶只用 Lv1 的宝石。','sub');
+function gemSheet(arg){if(gfuSheet(arg)||fuAllSheet(arg,'gem'))return;h('h2','宝石');h('p','宝石只在秘境过关时掉。稀有以上的武器和饰品各有 1 个宝石孔，身上最多 3 颗；到装备点 ◇ 镶上，拔下免费。宝石袋 '+gemCnt()+' 颗，金币 '+P.gold+'。');
+  h('p',P.lv>=GEM_UPLV?'合成：3 颗同种同阶 + 金币 → 1 颗高一阶。':GEM_UPLV+' 级开放合成（3 颗同种同阶 → 1 颗高一阶）。','sub');h('p','升级：同种同阶的宝石，Lv n 再用 n 颗（等级不高于它）+ 金币 → Lv n+1，最高 Lv5（效果约 1.3 倍）。升阶只用 Lv1 的宝石。','sub');fuAllBtn('gem',arg);
   const on=[];for(const k in P.eq){const it=P.eq[k];if(it&&gemOf(it.gm))on.push(gemName(it.gm))}h('p','身上镶着：'+(on.length?on.join('、'):'没有')+'（'+on.length+'/3）','sub');
   let any=false;Object.keys(GEMS).forEach(k=>{for(let t=5;t>=1;t--)for(let l=5;l>=1;l--){const s=gfuId(k,t,l),n=(P.gems||{})[s]||0;if(!n)continue;any=true;const r=h('div',undefined,'row');const L=el('div',null,null,r);el('span',null,gemName(s)+(l>1?'':' Lv1')+' ×'+n,L);el('small',null,gemEff(s),L);
     if(t<5&&l===1&&P.lv>=GEM_UPLV){const c=GEM_UP[t-1],b=el('button',null,'合成（'+c+'）',r);b.disabled=n<3||P.gold<c;b.onclick=()=>{if(gemMerge(s))sheet('gem',arg)}}gfuBtn(r,k,t,l,arg)}});
@@ -1130,11 +1154,11 @@ function autoTick(d,j){if(P.ap.buy!==false&&(P.abT||0)<now){P.abT=now+5;for(cons
   const a0=P.lockM&&P.lock&&!P.lock.dead?P.lock:atkPick();if(a0){P.target=a0;P.repath=0;P.autoWalk=false;return}
   const L=folLead(),ex=autoEx();if(L&&L.far)return;
   let best=null,bd=1e9;M.forEach(m=>{if(m.dead)return;const bOn=P.ap.boss!==0;if(!inRoom()&&m.d.boss&&(!bOn||P.lv<m.d.lv-4))return;if((m.unr||0)>now)return;if(!m.d.boss&&ex.includes(bn(m.d)))return;if(L&&Math.hypot(m.x-L.x,m.y-L.y)>8)return;const dd=Math.hypot(m.x-P.x,m.y-P.y)+(inRoom()?(m.slp?8:0):Math.max(0,P.lv-5-m.d.lv)*.3+Math.max(0,m.d.lv-P.lv-3)*1.5)-(m.d.boss?40:0);if(dd<bd){bd=dd;best=m}});
-  if(best){P.target=best;P.repath=0;P.autoWalk=false}else if(L&&L.d>3&&(P.folP||0)<now){P.folP=now+.6;P.path=route(L.x+rnd(-1,1),L.y+rnd(-1,1));P.autoWalk=true}}
+  if(best){P.target=best;P.repath=0;P.autoWalk=false}else if(!L&&inRoom()&&(P.rmT||0)<now){P.rmT=now+3;let q=null,qd=1e9;M.forEach(m=>{if(m.dead)return;const dd=Math.hypot(m.x-P.x,m.y-P.y);if(dd<qd){qd=dd;q=m}});if(q){if(q.slp&&q.pk!==undefined&&typeof pkWake==='function')pkWake(q.pk);else{q.unr=0;P.target=q;P.repath=0;P.autoWalk=false}}}else if(L&&L.d>3&&(P.folP||0)<now){P.folP=now+.6;P.path=route(L.x+rnd(-1,1),L.y+rnd(-1,1));P.autoWalk=true}}
 const bn=d=>(d.fe&&d.base?d.base:d).n;
 const autoEx=()=>{const e=!inRoom()&&P.ap.ex&&P.ap.ex[mode.field];return Array.isArray(e)?e:[]};
 function leader(){if(!netOn()||!NET.pt||NET.pt===NET.me)return null;return netOthers().find(o=>o.peer===NET.pt&&!o.dd)||null}
-function folLead(){if(!P.ap.fol)return null;const o=leader();if(!o)return null;const mm=myMap();
+function folLead(){if(!P.ap.fol||soloM())return null;const o=leader();if(!o)return null;const mm=myMap();
   if(o.m!==mm){if(o.m>=0&&o.m<FIELDS.length&&!inRoom()&&(P.folT||0)<now){P.folT=now+4;if(P.lv>=(FIELDS[o.m].min||1)){travel(o.m);if(open(o.x+.8,o.y)){P.x=o.x+.8;P.y=o.y}else if(open(o.x,o.y)){P.x=o.x;P.y=o.y}camX=(P.x-P.y)*TW/2*Z;camY=(P.x+P.y)*TH/2*Z;toast('跟着队长到了'+FIELDS[o.m].n)}}else if((P.folT||0)<now){P.folT=now+20;toast(o.m<0||o.m>=1000?'队长进了副本或塔，要自己从「玩法」加入':'等级不够，跟不过去')}return null}
   let d=Math.hypot(o.x-P.x,o.y-P.y);if(d>20&&(P.folTp||0)<now){P.folTp=now+3;for(const[ox,oy]of[[.8,0],[0,.8],[-.8,0],[0,-.8],[0,0]])if(open(o.x+ox,o.y+oy)){P.x=o.x+ox;P.y=o.y+oy;P.path=[];camX=(P.x-P.y)*TW/2*Z;camY=(P.x+P.y)*TH/2*Z;d=Math.hypot(o.x-P.x,o.y-P.y);break}}return{x:o.x,y:o.y,d,vs:o.vs||0,ti:o.ti===undefined?-1:o.ti,far:d>6}}
 function sitDown(){if(P.dead)return;P.sit=true;P.target=null;P.path=[];P.pend=null;P.autoWalk=false;marker=null}
@@ -1437,7 +1461,7 @@ function pkTick(dt,o){if(!o||o.end||!P||P.dead||!pkOn())return;const tr=o===mode
   if(near&&nd<PK.ag&&aw.size<cap){pkWake(near.pk)}
   if(left&&left<=PK.few){for(const m of M)if(m.slp&&m.d.pk&&!m.dead)pkWake(m.pk)}else if(near&&o.nk>PK.nk&&!aw.size){pkWake(near.pk);o.nk=PK.nk-5}
   o.left=left;
-  if(tr){const B=o.B;if(B&&B.pkh){o.pt=(o.pt||0)+dt;if(!left||o.pt>=PK.bt)pkBoss(o)}o.ptr=B&&B.pkh?o.nk>8:!!(B&&!B.dead&&Math.hypot(B.x-P.x,B.y-P.y)>7)}
+  if(tr){const B=o.B;if(B&&B.pkh){o.pt=(o.pt||0)+dt;if(!left||o.pt>=PK.bt)pkBoss(o)}o.ptr=B&&B.pkh?(o.nk>8||(left>0&&left<=PK.few)):!!(B&&!B.dead&&Math.hypot(B.x-P.x,B.y-P.y)>7)}
   else o.ptr=(left>0&&left<=PK.few)||o.nk>8||(left===0&&M.some(m=>!m.dead&&m.d.boss&&Math.hypot(m.x-P.x,m.y-P.y)>7));
   o.st=(o.st||0)-dt;if(o.st<=0){o.st=1;for(const m of M){if(m.dead||m.slp||m.d.boss||!m.d.tower)continue;const q=Math.hypot(m.x-P.x,m.y-P.y),mv=m.pkx===undefined?1:Math.hypot(m.x-m.pkx,m.y-m.pky);m.pkx=m.x;m.pky=m.y;
     if(m.stun>0||q<2.8||(m.d.rng&&q<=m.d.rng+.5)||mv>.3){m.pkn=0;continue}if(++m.pkn<4)continue;m.pkn=0;
@@ -1993,7 +2017,7 @@ function sheet0(kind,arg){{const o=$('#ipop');if(o)o.hidden=true}if(kind!=='bag'
       e.appendChild(document.createTextNode('\n首领卡（插'+cslN(d)+'）：Lv1 '+cdTx(T.k,1)+'，合成到 Lv5：'+cdTx(T.k,5)+'\n掉卡 '+trPct(trialP(T.k))+(c?'（已经 '+c+' 次没掉）':'')+' · 通关 '+n+' 次\n必掉稀有装备 · 传说 '+Math.round(T.leg*100)+'% · +'+trN(T.gold)+' 金币'));
       const b=btn(!ok?T.lv+' 级开放':P.gold<T.fee?'金币不够（要 '+trN(T.fee)+'）':'挑战'+T.n,ok&&P.gold>=T.fee?'':'alt',()=>enterTrial(i));b.disabled=!ok||P.gold<T.fee});
     btn('返回','alt',()=>sheet('hub'));return}
-  if(kind==='cards'){if(cfuSheet(arg))return;const n=MD.filter(d=>P.cbook[CK(d)]).length,inE={};Object.values(P.eq).concat(P.inv).forEach(it=>it&&(it.sc||[]).forEach(q=>inE[q]=(inE[q]||0)+1));h('h2','卡片');h('p','收集过 '+n+' / '+MD.filter(Boolean).length+' 种，卡片包里 '+cardCnt()+' 张。卡片要插进装备的孔里才有效。卡名后面写能插的部位（武 武器、衣 衣服、帽 头盔、盾 盾牌、鞋 鞋子、披 披风、饰 饰品），很多卡能插好几种；每个部位都有力量、敏捷、智力、体质和辅助的卡。点卡片看能插哪里。到「装备」点格子，打洞后插卡，拔卡要花金币。首领卡只在「试炼」掉。');cdBar();cfuNote();const grid=h('div',undefined,'cards');
+  if(kind==='cards'){if(cfuSheet(arg)||fuAllSheet(arg,'cards'))return;const n=MD.filter(d=>P.cbook[CK(d)]).length,inE={};Object.values(P.eq).concat(P.inv).forEach(it=>it&&(it.sc||[]).forEach(q=>inE[q]=(inE[q]||0)+1));h('h2','卡片');h('p','收集过 '+n+' / '+MD.filter(Boolean).length+' 种，卡片包里 '+cardCnt()+' 张。卡片要插进装备的孔里才有效。卡名后面写能插的部位（武 武器、衣 衣服、帽 头盔、盾 盾牌、鞋 鞋子、披 披风、饰 饰品），很多卡能插好几种；每个部位都有力量、敏捷、智力、体质和辅助的卡。点卡片看能插哪里。到「装备」点格子，打洞后插卡，拔卡要花金币。首领卡只在「试炼」掉。');cdBar();cfuNote();fuAllBtn('cards');const grid=h('div',undefined,'cards');
     MD.forEach(d=>{if(!cdShow(d))return;const q=CK(d),have=P.cbook[q],e=document.createElement('div');e.className='cd'+(have?'':' no');const c=document.createElement('canvas');c.width=168;c.height=168;e.appendChild(c);if(have)portrait(c,d);else{const cc=c.getContext('2d');portrait(c,d);cc.globalCompositeOperation='source-in';cc.fillStyle='rgba(255,255,255,.18)';cc.fillRect(0,0,168,168)}
       const b=document.createElement('b');b.textContent=(have?d.c.n:'？？？')+'（'+cslS(d)+'）';e.appendChild(b);const s=document.createElement('small');s.textContent=have?cfuInfo(q,d):(d.boss?'只在试炼掉':d.n+'掉落，约 '+Math.round(CARD_RATE*100)+'%')+' · '+tyOf(d)+'系 · '+eszS(d)+' · '+ZNAME[d.z];e.appendChild(s);cfuBtn(e,q,have);cdTap(e,d,have);grid.appendChild(e)});
     btn('去装备插卡','',()=>sheet('bag'));btn('关闭','alt',closeSheet);return}
@@ -2418,6 +2442,7 @@ Object.assign(window.__G,{fbCard,fbcP,FBC,get BOSS_RS(){return BOSS_RS}});
 Object.assign(window.__G,{ASPJ2,ASPG2,SC_CAP,AF2_CLS,afRng,rrAll,rrSheet,rrKeep,rrFree,rrPrice,rrCost,afHit,afFrz,AQ:()=>AQ,RRL:()=>RRL});
 Object.assign(window.__G,{PK,PK_ST,PK_TB,PK_TM,pkMid,pkOn,pkMap,pkPacks,pkTick,pkWake,pkMv,pkTrial,pkBoss,pkDraw,gtSpawn,get GT_SKIP_T(){return GT_SKIP_T},mapIdF:()=>mapId,XMAPS,draw,update,gtGoal,pkFX:()=>({FX,TX,PJ})});
 Object.assign(window.__G,{simEq,saveObj,slOf,slSync,slSyncAll,slLoad,slView,refCost,refPct,REF_RATE,petRng,petChance,REF_MAX});
+Object.assign(window.__G,{fuAllRun,cfuPlan,gfuPlan,cdLvs,gmLvs});
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
 }
 </script>

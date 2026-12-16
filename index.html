@@ -724,7 +724,7 @@ function lsF(m){const d=m&&m.d;if(!d)return 1;const g=(d.lv||P.lv)-P.lv-3;let f=
 function lsHeal(h,m,cap){if(!P||P.dead||!(h>0))return;const d=D();if(!(P.lsT<=now&&now-P.lsT<1)){P.lsT=now;P.lsA=0}h=Math.min(h*lsF(m),d.mhp*cap,d.mhp*LS_SEC-P.lsA);if(!(h>0))return;P.lsA+=h;P.hp=Math.min(d.mhp,P.hp+h)}
 function GS(){if(GC&&GC.v===EQV&&GC.p===P&&GC.t>now-1&&GC.t<=now)return GC;const o={v:EQV,p:P,t:now,cb:{},atk:0,def:0,hp:0,vs:{},rs:{},as:0,ls:0,mh:0,mk:0,hk:0,cr:0,hpP:0,sk:0,dg:0,gd:0,ex:0,dr:0,lowdr:0,asp:{},ad:0,cdr:0,cx:0,op:0,sc:0};
   for(const k in P.eq){const it=P.eq[k];if(!it)continue;o.atk+=itAtk(it);o.def+=itDef(it);o.hp+=itHp(it);refGS(o,it);(it.ps||[]).forEach(a=>{if(!AFX[a.k])return;if(a.k==='vs'||a.k==='rs')o[a.k][a.ty]=(o[a.k][a.ty]||0)+a.v;else if(a.k==='hp')o.hpP+=a.v;else o[a.k]+=a.v});if(it.asp&&ASP[it.asp.k])o.asp[it.asp.k]=Math.max(o.asp[it.asp.k]||0,Math.min(it.asp.v,ASP[it.asp.k].hi));(it.sc||[]).forEach(q=>{const d=CDK(q);if(!cOK(q,it.t))return;for(const k in d.c.b){const v=cdV(q,k,d);if(k==='ea')continue;if(k==='hpP')o.hpP+=v;else if(k==='as'||k==='cr'||k==='sk'||k==='ls'||k==='dg'||k==='mk'||k==='hk'||k==='dr'||k==='lowdr'||k==='gd'||k==='ex'||k==='mh')o[k]+=v;else if(k.length===3&&(k[0]+k[1]==='vs'||k[0]+k[1]==='rs')){const t=k[0]+k[1];o[t][k[2]]=(o[t][k[2]]||0)+v}else o.cb[k]=(o.cb[k]||0)+v}})}
-  {const sc={};for(const k in P.eq){const it=P.eq[k];if(!it)continue;if(isSet(it.st))sc[it.st]=(sc[it.st]||0)+1;if(it.gs&&gemOf(it.gm)){const g=gemOf(it.gm);addBon(o,{[g.k]:gemVal(it.gm)})}}for(const s in sc)[2,4].forEach(n=>{if(sc[s]>=n)addBon(o,SETS[s][n])});o.sets=sc}
+  {const sc={};for(const k in P.eq){const it=P.eq[k];if(!it)continue;if(isSet(it.st))sc[it.st]=(sc[it.st]||0)+1;if(it.gs&&gemOf(it.gm)){const g=gemOf(it.gm);addBon(o,{[g.k]:gemVal(it.gm)})}}for(const s in sc)[2,4,6].forEach(n=>{if(sc[s]>=n&&SETS[s][n])addBon(o,SETS[s][n])});o.sets=sc}
   cdCap(o);petGS(o);
   if(mode.rift){const rb=mode.rift.rb;o.asR=(rb.as||0)*15;o.cr+=(rb.cr||0)*8;o.hk+=(rb.hk||0)*4;o.mk+=(rb.mk||0)*4}
   return GC=o}
@@ -862,28 +862,29 @@ const DGN=[{n:'古根地窖',f:0,min:16,lv:20,fee:300,bn:'地窖腐根王'},{n:'
 /* ---------- 副本套装 / 秘境宝石（modeS） ---------- */
 const DGN_FIX=[{min:30,lv:32,fee:1200},{min:38,lv:44,fee:2500}];DGN_FIX.forEach((x,i)=>Object.assign(DGN[i],x));
 const SETS={
- root:{n:'根须',dg:0,who:'大家都适合，铁卫最爱',2:{hpP:6,def:15},4:{dr:6,hk:3}},
- frost:{n:'霜息',dg:1,who:'清怪用，三职业都吃',2:{as:5},4:{sk:10,mk:3,asp:['frenzy',6]}},
- sand:{n:'砂刃',dg:2,who:'物理输出：铁卫、风猎',2:{str:8,cr:4},4:{as:6,asp:['double',12]}},
- shade:{n:'影咏',dg:3,who:'魔法输出：星咏',2:{int:10,mk:3},4:{sk:12,asp:['echo',12]}},
- tide:{n:'潮甲',dg:4,who:'坦克／单人保命',2:{hpP:8,def:40},4:{dr:8,asp:['thorns',20]}},
- sky:{n:'穹光',dg:5,who:'毕业通用',2:{all:8},4:{as:6,sk:8,ls:2}}};
+ root:{n:'根须',dg:0,who:'坦克：大家都适合，铁卫最爱',2:{hpP:6,def:15},4:{dr:6,hk:3},6:{hpP:8,dr:4,asp:['cm',25]}},
+ frost:{n:'霜息',dg:1,who:'清怪：铁卫轮斩、风猎分矢、星咏冰裂',2:{as:5},4:{sk:10,mk:3,asp:['frenzy',6]},6:{sk:6,cj:{1:'lz',2:'fs',3:'bl'}}},
+ sand:{n:'砂刃',dg:2,who:'普攻流：铁卫狂战、风猎骤雨、星咏星弦',2:{str:8,cr:4},4:{as:6,asp:['double',12]},6:{cr:4,cj:{1:'bz',2:'ag',3:'xs'}}},
+ shade:{n:'影咏',dg:3,who:'技能流：铁卫崩岳、风猎连矢、星咏连咏',2:{int:10,mk:3},4:{sk:12,asp:['echo',12]},6:{mk:3,cj:{1:'by',2:'lx',3:'lc'}}},
+ tide:{n:'潮甲',dg:4,who:'坦克／单人保命',2:{hpP:8,def:40},4:{dr:8,asp:['thorns',20]},6:{hpP:10,def:60,asp:['nova',14]}},
+ sky:{n:'穹光',dg:5,who:'毕业：铁卫余震、风猎贯羽、星咏星潮',2:{all:8},4:{as:6,sk:8,ls:2},6:{all:6,cj:{1:'yz',2:'gy',3:'xc'}}}};
 const SET_OF_DG=['root','frost','sand','shade','tide','sky'];
 const SET_T=[['a',1.5],['h',1],['s',1],['f',1],['c',1],['r',1.2]];
-const SET_ROW={solo:{first:1,other:.2},party:{other:.5}};
+const SET_ROW={solo:{first:1,other:.1},party:{other:.3}};
 const ownK=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
 const isSet=k=>ownK(SETS,k);
 function setTy(u){let tot=0;SET_T.forEach(x=>tot+=x[1]);let q=u*tot;return(SET_T.find(x=>(q-=x[1])<0)||SET_T[0])[0]}
 function dgSt(g,i,Rn){const p=g.party?SET_ROW.party.other:i===0?SET_ROW.solo.first:SET_ROW.solo.other;return p>=1||Rn()<p?SET_OF_DG[g.di]:null}
 function mkSet(it,st){if(!it||!isSet(st)||!SET_T.some(x=>x[0]===it.t))return it;it.st=st;if(NJ[it.n]){const L=NAMES[it.t].filter(x=>!NJ[x]);if(L.length)it.n=L[0]}return it}
 function setCnt(st){let n=0;for(const k in P.eq){const it=P.eq[k];if(it&&it.st===st)n++}return n}
-function addBon(o,b){for(const k in b){const v=b[k];if(k==='asp'){if(Array.isArray(v)&&ASP[v[0]])o.asp[v[0]]=Math.max(o.asp[v[0]]||0,v[1]);continue}
+function addBon(o,b){for(const k in b){const v=b[k];if(k==='cj'){const q=v&&P&&v[P.job];if(q&&ASP[q])o.asp[q]=Math.max(o.asp[q]||0,ASP[q].hi);continue}if(k==='asp'){if(Array.isArray(v)&&ASP[v[0]])o.asp[v[0]]=Math.max(o.asp[v[0]]||0,v[1]);continue}
   if(k==='atk'||k==='def'||k==='hpP'||k==='as'||k==='cr'||k==='sk'||k==='ls'||k==='dg'||k==='mk'||k==='hk'||k==='dr'||k==='lowdr')o[k]=(o[k]||0)+v;
   else if(k.length===3&&(k[0]+k[1]==='vs'||k[0]+k[1]==='rs')){const t=k[0]+k[1];o[t][k[2]]=(o[t][k[2]]||0)+v}else o.cb[k]=(o.cb[k]||0)+v}}
-const bonTxt=b=>Object.keys(b).map(k=>k==='asp'?'特效「'+ASP[b.asp[0]].n+'」'+b.asp[1]:cbTxt({[k]:b[k]})).join('，');
-function setLines(st,n){const S=SETS[st];return[2,4].map(k=>k+' 件：'+bonTxt(S[k])+(n>=k?'（生效中）':'（还差 '+(k-n)+' 件）'))}
-function dgDaily(g,G){if(!dlyOnce('dg'))return null;const leg=Math.random()<(g.party?.18:.12);let it=rollItem(leg?3:2,true,setTy(Math.random()),G.lv+3);if(it){mkSet(it,SET_OF_DG[g.di]);say('今天第一次通关：'+itName(it))}const rf=Math.round(G.fee/2);P.gold+=rf;save();return{it,gd:rf}}
-function dgInfo(){h('p','首领会掉套装（防具和饰品，所有职业都能穿）：单人第 1 件必定是套装、其他 20%；组队每件 50%。同一套穿 2 件、4 件有额外效果。','sub');if(dlyAvail('dg'))h('p','今天第一次：多 1 件必定是套装的装备，退还一半入场费','sub')}
+const cjTxt=v=>{const q=P&&v[P.job];if(q&&ASP[q])return'流派特效「'+ASP[q].n+'」满值（和装备上同一个特效不叠加，取高的）';return'转职后送自己职业的流派特效：'+[1,2,3].filter(j=>v[j]&&ASP[v[j]]).map(j=>JOBS[j].n+'「'+ASP[v[j]].n+'」').join('、')};
+const bonTxt=b=>Object.keys(b).map(k=>k==='cj'?cjTxt(b.cj):k==='asp'?'特效「'+ASP[b.asp[0]].n+'」'+b.asp[1]:cbTxt({[k]:b[k]})).join('，');
+function setLines(st,n){const S=SETS[st];return[2,4,6].filter(k=>S[k]).map(k=>k+' 件：'+bonTxt(S[k])+(n>=k?'（生效中）':'（还差 '+(k-n)+' 件）'))}
+function dgDaily(g,G){if(!dlyOnce('dg'))return null;let it=rollItem(3,true,setTy(Math.random()),G.lv+3);if(it){mkSet(it,SET_OF_DG[g.di]);say('今天第一次通关：'+itName(it))}const rf=Math.round(G.fee/2);P.gold+=rf;save();return{it,gd:rf}}
+function dgInfo(){h('p','首领会掉套装（防具和饰品，所有职业都能穿），套装一定是红色传说，也可能带流派特效：单人第 1 件必定是套装、其他 10%；组队每件 30%。同一套穿 2、4、6 件有额外效果，6 件送自己职业的流派特效（满值）。','sub');if(dlyAvail('dg'))h('p','今天第一次：多 1 件传说套装，退还一半入场费','sub')}
 
 const GEMS={
  atk:{n:'赤焰石',v:[8,16,28,45,65],f:v=>'攻击 +'+v+'（物理和魔法都加）'},
@@ -911,12 +912,12 @@ function riftGems(T){const df=dlyOnce('rf'),out=gemDrop(T,df);out.forEach(s=>gem
 function riftInfo(){if(dlyAvail('rf'))h('p','今天第一次：第一颗宝石升一阶（最高 3 阶）','sub')}
 function riftGemRes(a){if(!a||!a.gms||!a.gms.length)return;h('p','宝石：'+a.gms.map(gemName).join('、')+(a.gms.dly?'（今天第一次，第一颗升一阶）':''),'sub')}
 /* 装备说明多几行：套装件数、宝石孔 */
-function xLines(it){const L=[];if(!it)return L;refLines(it,L);eaLine(it,L);if(isSet(it.st)){const n=setCnt(it.st);L.push('套装「'+SETS[it.st].n+'」：穿着 '+n+'/4 件');setLines(it.st,n).forEach(x=>L.push('　'+x))}
+function xLines(it){const L=[];if(!it)return L;refLines(it,L);eaLine(it,L);if(isSet(it.st)){const n=setCnt(it.st);L.push('套装「'+SETS[it.st].n+'」：穿着 '+n+'/6 件');setLines(it.st,n).forEach(x=>L.push('　'+x))}
   if(it.gs)L.push('宝石孔：'+(gemOf(it.gm)?'◆ '+gemName(it.gm)+'（'+gemEff(it.gm)+'）':'◇ 空'+(P.lv<GEM_LV?'（'+GEM_LV+' 级开放）':'')));return L}
 /* 属性页：套装和宝石 */
 function setGemStat(){const Q=GS(),sc=Q.sets||{},gl=[];for(const k in P.eq){const it=P.eq[k];if(it&&gemOf(it.gm))gl.push(gemName(it.gm)+'：'+gemEff(it.gm))}
   if(!Object.keys(sc).length&&!gl.length)return;h('h3','套装和宝石');
-  for(const s in sc){const p=h('p','「'+SETS[s].n+'」穿着 '+sc[s]+'/4 件\n'+setLines(s,sc[s]).join('\n'));p.style.fontSize='13px';p.style.whiteSpace='pre-line'}
+  for(const s in sc){const p=h('p','「'+SETS[s].n+'」穿着 '+sc[s]+'/6 件\n'+setLines(s,sc[s]).join('\n'));p.style.fontSize='13px';p.style.whiteSpace='pre-line'}
   if(gl.length){const p=h('p','宝石（'+gl.length+'/3）\n'+gl.join('\n'));p.style.fontSize='13px';p.style.whiteSpace='pre-line'}}
 /* 装备小窗：宝石孔 */
 function gemRow(it,ctx,c,wk){if(!it||!it.gs)return;const gs=ctx.gsub,re=x=>{(ctx.rb||(()=>reBag({})))();gearPop(it,Object.assign({},ctx,{gsub:x}),null)};
@@ -988,7 +989,7 @@ function hroll(seed,i,p){let h=2166136261^seed;const s=i+'|'+p;for(let k=0;k<s.l
 function dgLoot(m){const g=mode.dg;if(!g||g.looted)return;g.looted=true;const G=DGN[g.di],Rn=mkR(g.seed*7+13),me=NET.me||'me';
   let mem=[me];if(g.party&&netOn())netOthers().forEach(o=>{if(o.m===g.mid)mem.push(o.peer)});mem=[...new Set(mem)].sort();
   const nm=p=>p===me?'你':((NET.others.get(p)||{}).n||'队友'),n=g.party?Math.min(6,mem.length+2):3,rows=[];let tot=0;ITW.forEach(x=>tot+=x[1]);
-  for(let i=0;i<n;i++){const leg=Rn()<(g.party?.18:.12);let q=Rn()*tot;let ty=(ITW.find(x=>(q-=x[1])<0)||ITW[0])[0];const st=dgSt(g,i,Rn);if(st)ty=setTy(Rn());
+  for(let i=0;i<n;i++){let leg=Rn()<(g.party?.18:.12);let q=Rn()*tot;let ty=(ITW.find(x=>(q-=x[1])<0)||ITW[0])[0];const st=dgSt(g,i,Rn);if(st){ty=setTy(Rn());leg=true}
     const rl=mem.map(p=>({p,n:nm(p),v:g.party?hroll(g.seed,i,p):0})).sort((a,b)=>(b.v-a.v)||(a.p<b.p?-1:1)),win=rl[0];let it=null;
     if(win.p===me){it=rollItem(leg?3:2,true,ty,G.lv+3);if(it&&st)mkSet(it,st);if(it)say('副本战利品：'+itName(it))}rows.push({leg,ty,rl,win,it,st})}
   const gd=Math.round(G.fee*1.5*rnd(.9,1.1));P.gold+=gd;P.dgc=P.dgc||{};P.dgc[g.di]=(P.dgc[g.di]||0)+1;save();
@@ -1519,6 +1520,7 @@ function mgHub(gw){const B=P.gtBest||0;
    ['宝石','镶秘境掉的宝石；60 级起可合成',()=>sheet('gem'),'gem'],
    ['试炼','单挑强化首领，掉首领卡',()=>sheet('trial'),'trial'],
    ['精炼','强化身上的装备；有保护石时失败不掉级',()=>sheet('refine')],
+   ['流派','每个职业怎么搭：追哪些特效、词条、卡片、套装',()=>sheet('build',{back:'hub'})],
    ['特效图鉴','传说特效萃取后，可以刻印到别的装备',()=>sheet('codex')],
    ['宠物','驯服野外的怪当宠物，跟着你走、给一点小加成',()=>sheet('pet')],
    ['商店','红药水 '+lvP(REDP)+' 金币，蓝药水 '+lvP(BLUEP)+' 金币',()=>sheet('shop')]];
@@ -1999,10 +2001,42 @@ function stSheet(){const cap=aspCap();if(pbN()>P.pts)PB={str:0,agi:0,vit:0,int:0
   if(P.frs)btn('免费重置属性点（改版送一次）','',freeReset);btn('重置属性点（'+resetCost()+' 金币）','alt',()=>sheet('reset2',{k:'st'}));btn('关闭','alt',closeSheet);pendBar('st')}
 function reBag(arg){const st=SH.scrollTop;sheet('bag',arg);SH.scrollTop=st}
 const NOX=['dead','rbuff','rift','floor','reset2','import'],XL=['关闭','返回','留在这里','先继续逛逛','继续','算了','开始玩'];
+/* ---------- 流派说明页 ---------- */
+const BUILDS=[
+ {j:1,n:'狂战普攻流',d:'一直普攻，攻速越快越暴击，靠吸血撑血。',core:['bz','yz'],plus:['double','frenzy','splash','bx'],set:'sand',afx:'攻速、普攻伤害、暴击、追加一击、吸血',cd:['S','A'],gem:['as','cr'],st:'力量为主，敏捷加到攻速够用就停',sk:['rage','warcry','counter','expose']},
+ {j:1,n:'技能流',d:'冷却压低，旋风斩、崩山击轮着放。',core:['by','lz'],plus:['echo','sg','cm'],set:'shade',afx:'技能冷却、技能耗魔、技能伤害、打倒回魔',cd:['S','U'],gem:['sk'],st:'力量为主，体质保命，智力一点点（魔力）',sk:['whirl','quake','fissure','judge','expose']},
+ {j:1,n:'坦克流',d:'站着不倒，被打就反伤、冻怪。适合单人保命和组队顶前面。',core:['thorns','nova','cm'],plus:[],set:'tide',set2:'root',afx:'生命、抵抗、吸血、打倒回血',cd:['V'],gem:['def','hpP'],st:'体质为主，力量第二',sk:['bone','wall','fort','counter','aegis']},
+ {j:2,n:'普攻流',d:'箭又快又多，普攻一路扫过去。',core:['ag','gy'],plus:['double','splash','chain','frenzy','bx'],set:'sand',afx:'攻速、普攻伤害、暴击、暴击伤害、追加一击',cd:['A'],gem:['as','cr'],st:'敏捷和灵巧，幸运一点（暴击）',sk:['sharp','instinct','hawk','eagle','gale']},
+ {j:2,n:'技能流',d:'魔力省下来，连珠箭和落羽阵一直放。',core:['lx','fs'],plus:['echo','sg'],set:'shade',set2:'frost',afx:'技能冷却、技能耗魔、技能伤害、打倒回魔',cd:['A','I'],gem:['sk'],st:'灵巧为主，智力一点（魔力），敏捷够用就好',sk:['multi','rain','archery','hawkstorm','mines','pierce']},
+ {j:3,n:'技能流',d:'冷却短、退魔力，大招接着落。',core:['lc','xc'],plus:['echo','sg'],set:'shade',set2:'sky',afx:'技能冷却、技能耗魔、技能伤害、打倒回魔',cd:['I'],gem:['sk'],st:'智力为主，灵巧让咏唱变快',sk:['star','comet','meteor','scope','manaflow','arcane']},
+ {j:3,n:'冰控流',d:'先冻住再打碎，怪碰不到你。',core:['bl'],plus:['nova','sg'],set:'frost',afx:'技能伤害、技能冷却、生命',cd:['I','V'],gem:['sk','hpP'],st:'智力为主，体质一点',sk:['frost','blizzard','glacier','frostarmor']},
+ {j:3,n:'法球普攻流',d:'用普攻（法球）打，法球会弹给旁边的怪。',core:['xs'],plus:['double','chain','splash','frenzy'],set:'sand',afx:'攻速、普攻伤害、暴击',cd:['I','A'],gem:['as','cr'],st:'智力为主，敏捷加攻速',sk:['lore','arcane','medit']}];
+let bldJ=0;
+function aspHave(k){const G=GS();if(G.asp&&G.asp[k])return 2;if(P.codex&&P.codex[k])return 1;return 0}
+const aspMark=k=>{const s=aspHave(k);return(s===2?'✓ ':s===1?'◎ ':'○ ')+ASP[k].n};
+function bldSheet(arg){const J=bldJ||P.job||1;h('h2','流派');
+  h('p','流派特效（✦）出在任何传说装备上，不只武器。✓ 正在用　◎ 图鉴里有，可以刻印　○ 还没有。').style.fontSize='13px';
+  const bar=h('div',undefined,'bbar');[1,2,3].forEach(j=>{const b=document.createElement('button');b.textContent=JOBS[j].n;if(j===J)b.className='on';b.onclick=()=>{bldJ=j;sheet('build',arg)};bar.appendChild(b)});
+  if(P.job&&J!==P.job)h('p','（这是别的职业，看看就好）','sub');
+  BUILDS.filter(b=>b.j===J).forEach(b=>{const e=h('div',undefined,'it bld');e.style.display='block';
+    const t=document.createElement('b');t.textContent=b.n;t.className='r3';e.appendChild(t);
+    const L=[b.d,'追这些特效：'+b.core.map(aspMark).join('、')];
+    if(b.plus.length)L.push('也搭配：'+b.plus.map(aspMark).join('、'));
+    const sn=[b.set,b.set2].filter(Boolean).map(s=>'「'+SETS[s].n+'」('+DGN[SETS[s].dg].n+')').join(' 或 ');
+    const cjN=SETS[b.set].cj||SETS[b.set][6]&&SETS[b.set][6].cj;const cq=cjN&&cjN[J];
+    L.push('套装：'+sn+(cq&&ASP[cq]?'，穿 6 件送「'+ASP[cq].n+'」满值':''));
+    L.push('词条：'+b.afx);L.push('卡片：'+b.cd.map(k=>CDBN[k]).join('、')+'　宝石：'+b.gem.map(k=>GEMS[k]?GEMS[k].n:k).join('、'));
+    L.push('属性：'+b.st);
+    L.push('技能：'+b.sk.filter(k=>SKL[k]).map(k=>SKL[k].n+((P.sk&&P.sk[k])?' Lv'+P.sk[k]:'')).join('、'));
+    const p=document.createElement('div');p.style.whiteSpace='pre-line';p.style.fontSize='13px';p.style.marginTop='4px';p.textContent=L.join('\n');e.appendChild(p);
+    const a=document.createElement('div');a.className='acts';const cb=document.createElement('button');cb.textContent='看这类卡';cb.onclick=()=>{CDFB=b.cd[0];sheet('cards')};a.appendChild(cb);e.appendChild(a)});
+  h('p','拿法：传说装备随机掉（每 4 件约 1 件有特效）、金币塔每 10 层保底传说、试炼、副本套装。用不到的传说在背包「萃取」存进图鉴，再「刻印」到想要的装备上；洗词条不会洗掉特效。','sub');
+  btn('特效图鉴','alt',()=>sheet('codex'));btn('返回','alt',()=>sheet(arg&&arg.back||'skills'))}
 function sheet(kind,arg){const same=kind===sheetKind&&!MO.hidden,keep=same?SH.scrollTop:0;if(!same)pendReset();sheet0(kind,arg);addX(kind);if(keep)SH.scrollTop=keep}
 function addX(kind){if(MO.hidden||NOX.includes(kind)||SH.querySelector('.shx'))return;const bs=[...SH.querySelectorAll('button.btn')],tg=XL.map(t=>bs.find(b=>b.textContent===t)).find(Boolean);
   const w=document.createElement('div');w.className='shx';const x=document.createElement('button');x.textContent='✕';x.setAttribute('aria-label',tg?tg.textContent:'关闭');x.onclick=()=>{if(tg&&tg.isConnected)tg.click();else closeSheet()};w.appendChild(x);SH.insertBefore(w,SH.firstChild)}
 function sheet0(kind,arg){{const o=$('#ipop');if(o)o.hidden=true}if(kind!=='bag'){bagUI.multi=false;bagUI.open=null;bagUI.cf=0}sheetKind=kind;paused=true;MO.hidden=false;SH.textContent='';SH.scrollTop=0;
+  if(kind==='build'){bldSheet(arg);return}
   if(kind==='intro'){h('div','风铃原野','big');h('p','一个人的草原冒险：打怪、升级、转职、收卡片，最后打倒东边的古根树王。','sub');
     const w=h('div',undefined,'how');[['走路','左下角摇杆（也可以点地面）'],['攻击','点怪物，会自动追上去打'],['技能 / 药水','右下角两个圆按钮'],['升级','每级 3 个属性点，点右上「属性」加']].forEach(([a,b])=>{const d=document.createElement('div');d.innerHTML='<b></b> · <span></span>';d.querySelector('b').textContent=a;d.querySelector('span').textContent=b;w.appendChild(d)});
     if(arg&&arg.lv>1){const n=h('div',undefined,'how');[['玩法','限时秘境、单人或组队副本、神秘箱、精炼'],['新功能','自动练功、自动喝红蓝药水、蓝药水、金币和商店']].forEach(([a,b])=>{const d=document.createElement('div');d.innerHTML='<b></b> · <span></span>';d.querySelector('b').textContent=a;d.querySelector('span').textContent=b;n.appendChild(d)})}
@@ -2043,7 +2077,7 @@ function sheet0(kind,arg){{const o=$('#ipop');if(o)o.hidden=true}if(kind!=='bag'
       e.appendChild(L);const A=document.createElement('div');A.className='acts';
       if(S.ty!=='pas'&&l>0){const lb=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=autoOn(id);cb.onchange=()=>{P.autoSk[id]=cb.checked;save()};lb.appendChild(cb);lb.appendChild(document.createTextNode('自动'));A.appendChild(lb)}
       const up=document.createElement('button');up.textContent='+';up.setAttribute('aria-label','学 '+S.n);up.disabled=!(pts>0&&ok&&l<S.max);up.onclick=()=>skAdd(id);if(l!==l0){const mn=document.createElement('button');mn.className='mn';mn.textContent='−';mn.setAttribute('aria-label','少学 '+S.n);mn.onclick=()=>skSub(id);A.appendChild(mn)}A.appendChild(up);e.appendChild(A)})});
-    const c=resetCost();btn('重置技能点（'+c+' 金币）','alt',()=>sheet('reset2',{k:'sk'}));btn('关闭','alt',closeSheet);pendBar('sk',dA0)});return}
+    const c=resetCost();btn('流派搭配','',()=>sheet('build',{back:'skills'}));btn('重置技能点（'+c+' 金币）','alt',()=>sheet('reset2',{k:'sk'}));btn('关闭','alt',closeSheet);pendBar('sk',dA0)});return}
   if(kind==='reset2'){const c=resetCost(),sk=arg.k==='sk';h('h2',sk?'重置技能点':'重置属性点');h('p','花 '+c+' 金币，把'+(sk?'学过的技能全部退回成技能点（包扎和职业第一招保留 1 级）':'加过的属性全部退回成属性点')+'。你现在有 '+P.gold+' 金币。');
     const b=btn('确定，花 '+c+' 金币','red',()=>{if(P.gold<c){toast('金币不够');return}P.gold-=c;if(sk){P.sk={};P.cds={};P.pend=null;fixSk()}else{stReset();const d=D();P.hp=Math.min(P.hp,d.mhp);P.sp=Math.min(P.sp,d.msp)}save();toast('已重置');sheet(sk?'skills':'stats')});b.disabled=P.gold<c;btn('返回','alt',()=>sheet(sk?'skills':'stats'));return}
   if(kind==='rbuff'){h('h2','选一个秘境增益');h('p','只在这次秘境有效，可以叠加。');arg.forEach(i=>{const B=RBUF[i],r=mode.rift,n=r&&r.rb[B.k]||0;btn(B.n+'：'+B.d+(n?'（已有 '+n+' 层）':''),'',()=>riftTake(i))});return}
@@ -2103,7 +2137,8 @@ function sheet0(kind,arg){{const o=$('#ipop');if(o)o.hidden=true}if(kind!=='bag'
       const list=SLOTS.map(([q])=>P.eq[q]).filter(Boolean).concat(P.inv).filter(x=>x.r>=2);if(!list.length)h('p','身上和背包里没有稀有或传说装备。');
       list.forEach(x=>{const e=h('div',undefined,'it');e.innerHTML='<div><span></span><small></small></div>';e.querySelector('span').textContent=itName(x)+(Object.values(P.eq).includes(x)?'（穿着）':'');e.querySelector('span').className='r'+x.r;e.querySelector('small').textContent=itDesc(x);
         const a=document.createElement('div');a.className='acts';const b=document.createElement('button');b.textContent='刻印';b.disabled=P.gold<cost;b.onclick=()=>{if(P.gold<cost){toast('金币不够');return}P.gold-=cost;const up=x.r<3;x.asp={k:sel,v:aspV(sel,P.codex[sel]),n2:1,n3:1};if(up)x.r=3;save();sheet('codex',{k:sel,msg:'刻印成功，数值 '+x.asp.v+'（图鉴最高 '+P.codex[sel]+'）'+(up?'，升成传说':'')})};a.appendChild(b);e.appendChild(a)})}
-    btn('返回','alt',()=>sheet('hub'));return}
+    {const all=Object.keys(ASP).filter(q=>!ASPJ[q]||(P.job&&ASPJ[q].j===P.job)),hv=all.filter(q=>aspHave(q)),no=all.filter(q=>!aspHave(q));const p=h('p','全部特效（'+hv.length+'/'+all.length+'）\n有：'+(hv.map(aspMark).join('、')||'无')+'\n还没有：'+(no.map(q=>ASP[q].n).join('、')||'无')+'\n✓ 正在用　◎ 图鉴里有'+(P.job?'':'\n转职后会多出自己职业的流派特效'));p.style.whiteSpace='pre-line';p.style.fontSize='13px'}
+    btn('流派搭配','alt',()=>sheet('build',{back:'codex'}));btn('返回','alt',()=>sheet('hub'));return}
   if(kind==='bag'){const sel=arg&&arg.k;h('h2','装备');h('p','金币 '+P.gold+'　背包 '+P.inv.length+' / '+INV_MAX+'　卡片包 '+cardCnt()+' 张');
     if(P._mig){h('p','卡片改版：卡片不再拿到就生效。你原本的 '+P._mig+' 张卡片都放进卡片包了，打洞插进装备就有效，数值也调高了。').className='tot';P._mig=0}
     dollUI(o=>reBag(o));
@@ -2125,7 +2160,7 @@ function sheet0(kind,arg){{const o=$('#ipop');if(o)o.hidden=true}if(kind!=='bag'
       const shown=Math.min(INV_MAX,Math.ceil((P.inv.length+12)/6)*6);for(let q=P.inv.length;q<shown;q++){const e=document.createElement('div');e.className='ic e';grid.appendChild(e)}}
     {const ss=h('div',undefined,'bbar');const t=document.createElement('small');t.textContent='自动卖掉捡到的：';ss.appendChild(t);[[0,'关'],[1,'普通'],[2,'精良以下'],[3,'稀有以下']].forEach(([v,n])=>{const b=document.createElement('button');b.textContent=n;if((P.ap.sell||0)===v)b.className='on';b.onclick=()=>{P.ap.sell=v;save();rb()};ss.appendChild(b)})}
     h('p','插卡免费，拔卡要花金币。有插卡的装备要先拔卡才能卖或萃取，一键卖会跳过它们。').style.fontSize='13px';
-    btn('卡片','alt',()=>sheet('cards'));btn('特效图鉴','alt',()=>sheet('codex'));btn('关闭','alt',closeSheet);return}
+    btn('卡片','alt',()=>sheet('cards'));btn('特效图鉴','alt',()=>sheet('codex'));btn('流派','alt',()=>sheet('build',{back:'bag'}));btn('关闭','alt',closeSheet);return}
   if(kind==='sock'){const k=arg.k,it=P.eq[k];if(!it||sockN(it)<=it.sc.length){sheet('bag',{k});return}const sn=(SLOTS.find(x=>x[0]===k)||[0,''])[1];h('h2','插卡');h('p','选一张卡插进「'+itName(it)+'」（'+sn+'）的空孔。每张卡能插的部位写在卡上，有的能插好几种。插卡免费，拔下来要花金币，卡不会坏。');
     const all=cdIds(),ks=all.filter(q=>cFit(CDK(q),it.t));if(!ks.length)h('p',all.length?'卡片包里没有能插「'+sn+'」的卡。每张卡能插的部位写在卡上。':'卡片包是空的。打怪约 6% 会掉卡片，精英怪一定掉，首领卡只有 0.5%。');
     ks.forEach(q=>{const d=CDK(q),r=h('div',undefined,'it');r.innerHTML='<div><span></span><small></small></div>';r.querySelector('span').textContent=cdNm(q)+' ×'+P.cards[q];r.querySelector('small').textContent=cdT(q)+' · 插'+cslN(d);const a=document.createElement('div');a.className='acts';const b=document.createElement('button');b.textContent='插上';b.onclick=()=>{if(!(P.cards[q]>0)||it.sc.length>=sockN(it))return;P.cards[q]--;if(!P.cards[q])delete P.cards[q];it.sc.push(q);save();toast(cdNm(q)+' 插好了：'+cdT(q));sheet('bag',{k})};a.appendChild(b);r.appendChild(a)});
@@ -2443,6 +2478,7 @@ Object.assign(window.__G,{ASPJ2,ASPG2,SC_CAP,AF2_CLS,afRng,rrAll,rrSheet,rrKeep,
 Object.assign(window.__G,{PK,PK_ST,PK_TB,PK_TM,pkMid,pkOn,pkMap,pkPacks,pkTick,pkWake,pkMv,pkTrial,pkBoss,pkDraw,gtSpawn,get GT_SKIP_T(){return GT_SKIP_T},mapIdF:()=>mapId,XMAPS,draw,update,gtGoal,pkFX:()=>({FX,TX,PJ})});
 Object.assign(window.__G,{simEq,saveObj,slOf,slSync,slSyncAll,slLoad,slView,refCost,refPct,REF_RATE,petRng,petChance,REF_MAX});
 Object.assign(window.__G,{fuAllRun,cfuPlan,gfuPlan,cdLvs,gmLvs});
+Object.assign(window.__G,{BUILDS,bldSheet,aspHave});
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
 }
 </script>

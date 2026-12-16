@@ -135,6 +135,7 @@ i.sf{color:#ffc94a;font-style:normal}i.se{color:#e8e2d0;font-style:normal}i.sp2{
 .pm{display:flex;gap:6px}
 .mn{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.14);font-size:22px;font-weight:700;color:var(--ink)}
 .plus:disabled,.mn:disabled{opacity:.3}
+.plus.p2{width:38px;font-size:14px;padding:0}
 .pv{color:#ffd34d;font-style:normal;font-weight:700}
 .row.pnd,.sk.pnd{background:rgba(255,211,77,.08)}
 .sk .acts button.mn{background:rgba(255,255,255,.16);color:var(--ink)}
@@ -1986,14 +1987,39 @@ function pendNo(kind){if(kind==='st')PB={str:0,agi:0,vit:0,int:0};else PS={};she
 function pendBar(kind,dA){const n=kind==='st'?pbN():psN();if(!n)return;const w=h('div',undefined,'pbar');const p=el('p',null,'待确认：'+(kind==='st'?'属性点 +':'技能 +')+n+(kind==='st'?'':' 级'),w);
   if(dA){const dB=D(),s=x=>+(1/x).toFixed(2),pc=x=>Math.round(x*1000)/10,L=[['攻击',dA.atk,dB.atk],['魔攻',dA.matk,dB.matk],['防御',dA.def+dA.vdef,dB.def+dB.vdef],['生命',dA.mhp,dB.mhp],['魔力',dA.msp,dB.msp],['攻速',s(dA.delay),s(dB.delay)],['暴击',pc(dA.crit),pc(dB.crit)],['闪避',pc(dA.dodge),pc(dB.dodge)]].filter(r=>r[1]!==r[2]).slice(0,4);if(L.length)pvI(p,'　'+L.map(r=>r[0]+' '+r[1]+'→'+r[2]).join('　'))}
   const r=el('div',null,null,w),no=el('button','no','取消',r),ok=el('button','ok','确认',r);no.onclick=()=>pendNo(kind);ok.onclick=()=>pendOK(kind)}
+/* 属性：按住连加、自动加点 */
+let stHT=0;
+function stHold(b,fn){let t=null,iv=null,held=false;b.style.touchAction='none';b.style.userSelect='none';b.style.webkitUserSelect='none';b.oncontextmenu=e=>e.preventDefault();
+  const stop=()=>{clearTimeout(t);clearInterval(iv);t=iv=null;if(held){held=false;stHT=Date.now();sheet('stats')}};
+  b.addEventListener('pointerdown',()=>{if(b.disabled)return;held=false;clearTimeout(t);t=setTimeout(()=>{held=true;if(!fn()){stop();return}iv=setInterval(()=>{if(!fn())stop()},70)},350)});
+  ['pointerup','pointerleave','pointercancel'].forEach(q=>b.addEventListener(q,stop));
+  b.onclick=()=>{if(Date.now()-stHT<400)return;if(fn()!==undefined)sheet('stats')}}
+const ST_PRE={1:[{str:5,agi:3,vit:2},{str:5,vit:3,int:1,dex:1},{vit:6,str:3,dex:1}],2:[{agi:4,dex:4,luk:2},{dex:5,int:2,agi:2,vit:1}],3:[{int:6,dex:3,vit:1},{int:6,vit:2,dex:2},{int:5,agi:3,dex:2}]};
+const STN={str:'力量',agi:'敏捷',vit:'体质',int:'智力',dex:'灵巧',luk:'幸运'};
+function stPre(){const a=P.ap&&P.ap.stA;if(!a||a.j!==P.job)return null;if(a.i===-1)return{n:'职业推荐',w:JOBS[P.job].w};const w=(ST_PRE[P.job]||[])[a.i];if(!w)return null;const B=BUILDS.filter(b=>b.j===P.job)[a.i];return{n:B?B.n:'流派',w}}
+function stAgiFull(){P.b.agi++;EQV++;const full=1/D().delay>=aspCap()-.005;P.b.agi--;EQV++;return full}
+function stAutoRun(silent){const pr=stPre();if(!pr)return 0;const w=pr.w,ks=Object.keys(w).filter(k=>k in P.b);if(!ks.length)return 0;let n=0,agiF=false;
+  while(P.pts-pbN()>0&&n<2000){const W=ks.reduce((s,k)=>s+(k==='agi'&&agiF?0:w[k]),0);if(!W)break;let T=0;ks.forEach(k=>T+=Math.max(0,P.b[k]-(ST0[k]||0)));let best=null,bv=-1e9;
+    ks.forEach(k=>{if(k==='agi'&&agiF)return;const v=w[k]/W*(T+1)-Math.max(0,P.b[k]-(ST0[k]||0));if(v>bv){bv=v;best=k}});
+    if(best==='agi'&&stAgiFull()){agiF=true;continue}P.b[best]++;P.pts--;n++}
+  if(n){EQV++;const d=D();P.hp=Math.min(P.hp,d.mhp);P.sp=Math.min(P.sp,d.msp);save();if(!silent)toast('自动加点：'+n+' 点（'+pr.n+'）')}return n}
+function stAutoBar(){if(!P.job){const p=h('p','自动加点：转职后可以用。');p.style.fontSize='13px';return}
+  const pr=stPre(),bar=h('div',undefined,'bbar'),t=document.createElement('small');t.textContent='自动加点：';bar.appendChild(t);
+  const opts=[[null,'关']].concat([[-1,'职业推荐']]).concat((ST_PRE[P.job]||[]).map((w,i)=>{const B=BUILDS.filter(b=>b.j===P.job)[i];return[i,B?B.n:'流派'+(i+1)]}));
+  opts.forEach(([i,nm])=>{const b=document.createElement('button');b.textContent=nm;const on=i===null?!pr:pr&&P.ap.stA.i===i;if(on)b.className='on';b.onclick=()=>{P.ap=P.ap||{};if(i===null){P.ap.stA=null;save();toast('自动加点关了');sheet('stats');return}P.ap.stA={j:P.job,i};PB={str:0,agi:0,vit:0,int:0};const n=stAutoRun(true);save();toast(n?'已经自动加了 '+n+' 点，之后升级也会自动加':'之后升级会自动加点');sheet('stats')};bar.appendChild(b)});
+  if(pr){const p=h('p','每次升级自动加：'+Object.keys(pr.w).map(k=>STN[k]+' '+pr.w[k]).join('：')+(pr.w.agi?'。攻速满了就不再加敏捷':'')+'。想自己加就选「关」。');p.style.fontSize='13px'}}
+{const o=gainExp;gainExp=function(e){const lv=P.lv,r=o(e);if(P.lv>lv&&stPre())stAutoRun();return r}}
 function stSheet(){const cap=aspCap();if(pbN()>P.pts)PB={str:0,agi:0,vit:0,int:0};const pn=pbN(),left=P.pts-pn;
   const d=D(),eq0=P.eq;let d0;P.eq=emptyEq();EQV++;try{d0=D()}finally{P.eq=eq0;EQV++}const n=pn?withB(()=>D()):D();
   const asC=1/d.delay,asN=1/n.delay,atC=asC>=cap-.005,atN=asN>=cap-.005;
-  h('h2','属性');h('p','白字是自己加的点，绿字是装备和卡片加的，黄字是还没确认的。').style.fontSize='13px';h('p','剩余点数：'+left+(pn?'（待确认 '+pn+'）':'')+(P.job===0?'':'　职业：'+jobName()));
+  h('h2','属性');h('p','白字是自己加的点，绿字是装备和卡片加的，黄字是还没确认的。').style.fontSize='13px';const lp=h('p','剩余点数：'+left+(pn?'（待确认 '+pn+'）':'')+(P.job===0?'':'　职业：'+jobName()));stAutoBar();
   const agiT='攻速（上限 '+cap+' 次/秒）、闪避、暴击、走路快'+(atN?(atC?'。攻速已满，再加敏捷不会更快':'。加完攻速就满了'):'');
   [['str','力量','物理攻击'],['agi','敏捷',agiT],['vit','体质','生命、每下少扣一点伤害'+(P.job?'':'、包扎回血')],['int','智力','魔力、魔法攻击、咏唱变快'],['dex','灵巧','命中、'+(P.job===2?'弓的攻击（每点 +2）':'攻击 +1')+'、咏唱变快'],['luk','幸运','暴击、一点完美闪避、掉宝率']].forEach(([k,nm,ds])=>{const r=h('div',undefined,'row'+(PB[k]?' pnd':''));r.innerHTML='<div><span></span><small></small></div><b></b><div class="pm"></div>';r.querySelector('span').textContent=nm;r.querySelector('small').textContent=ds;
     {const bb=r.querySelector('b'),ex=d[k]-P.b[k];bb.textContent=P.b[k];if(PB[k])pvI(bb,'→'+(P.b[k]+PB[k]));if(ex){const g=document.createElement('i');g.className='gn';g.textContent=(ex>0?' +':' ')+ex;bb.appendChild(g)}}
-    const pm=r.querySelector('.pm'),mn=el('button','mn','−',pm),p=el('button','plus','+',pm);mn.setAttribute('aria-label',nm+' 减 1');mn.disabled=!PB[k];mn.onclick=()=>{if(PB[k]>0){PB[k]--;sheet('stats')}};p.setAttribute('aria-label',nm+' 加 1');p.disabled=left<=0;p.onclick=()=>{if(pbN()<P.pts){PB[k]=(PB[k]||0)+1;sheet('stats')}}});
+    const pm=r.querySelector('.pm'),mn=el('button','mn','−',pm),p=el('button','plus','+',pm),p10=el('button','plus p2','+10',pm),pa=el('button','plus p2','全',pm);mn.setAttribute('aria-label',nm+' 减 1');mn.disabled=!PB[k];p.setAttribute('aria-label',nm+' 加 1');p.disabled=left<=0;p10.setAttribute('aria-label',nm+' 加 10');p10.disabled=left<=0;pa.setAttribute('aria-label','剩下的点全部加'+nm);pa.disabled=left<=0;
+      const bb=r.querySelector('b'),live=()=>{bb.textContent=P.b[k];if(PB[k])pvI(bb,'→'+(P.b[k]+PB[k]));if(lp)lp.textContent='剩余点数：'+(P.pts-pbN())+'（待确认 '+pbN()+'）'};
+      stHold(mn,()=>{if(PB[k]>0){PB[k]--;live();return PB[k]>0}return false});stHold(p,()=>{if(pbN()<P.pts){PB[k]=(PB[k]||0)+1;live();return pbN()<P.pts}return false});
+      p10.onclick=()=>{const q=Math.min(10,P.pts-pbN());if(q>0){PB[k]=(PB[k]||0)+q;sheet('stats')}};pa.onclick=()=>{const q=P.pts-pbN();if(q>0){PB[k]=(PB[k]||0)+q;sheet('stats')}}});
   const der=h('div',undefined,'der'),pc=x=>Math.round(x*1000)/10,R=x=>Math.round(x*10)/10,dfn=x=>x.def+x.vdef;
   [['物理攻击',d0.atk,d.atk,n.atk],['魔法攻击',d0.matk,d.matk,n.matk],['防御',dfn(d0),dfn(d),dfn(n)],['生命上限',d0.mhp,d.mhp,n.mhp],['魔力上限',d0.msp,d.msp,n.msp],['攻速',null,asC,asN],['闪避',pc(d0.dodge),pc(d.dodge),pc(n.dodge),'%'],['暴击',pc(d0.crit),pc(d.crit),pc(n.crit),'%'],['物理减伤',pc(pRed(P.lv,d0)),pc(pRed(P.lv,d)),pc(pRed(P.lv,n)),'%'],['攻击距离',null,R(d.range),R(n.range),' 格']].forEach(([a,b0,c,x,u])=>{u=u||'';const e=el('div',null,a,der),v=el('b',null,null,e);
     if(a==='攻速'){v.textContent=asC.toFixed(2);if(asN.toFixed(2)!==asC.toFixed(2))pvI(v,' → '+asN.toFixed(2));v.appendChild(document.createTextNode(' / 上限 '+cap));if(atN){const g=el('i','gn',' 满',v);g.style.color='#ffb04d'}return}
@@ -2483,6 +2509,7 @@ Object.assign(window.__G,{simEq,saveObj,slOf,slSync,slSyncAll,slLoad,slView,refC
 Object.assign(window.__G,{fuAllRun,cfuPlan,gfuPlan,cdLvs,gmLvs});
 Object.assign(window.__G,{BUILDS,bldSheet,aspHave});
 Object.assign(window.__G,{autoGive,upM});
+Object.assign(window.__G,{stAutoRun,stPre,ST_PRE,stAgiFull,gainExp:e=>gainExp(e)});
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
 }
 </script>

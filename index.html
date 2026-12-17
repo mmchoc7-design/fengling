@@ -579,7 +579,7 @@ MD.forEach(d=>{if(d)d.hp=Math.round(d.hp*1.1)});MD.forEach(d=>{if(d&&d.boss&&d.l
 const ASPX_K=['bz','ag','xs'],AX_K=+(typeof AXK_OVR!=='undefined'?AXK_OVR:.5);
 const AGI_D=50,AGI_F=400,ARCH_ATK=1.3,aspB=a=>1+a/AGI_D*Math.max(.6,1-a/AGI_F),ASPD_CAP=5,ASG=l=>Math.max(10,Math.round(Math.min(99,l)*.4)),asT=G=>Math.min(G.as+(P.frz>0?P.frzN*(G.asp.frenzy||0):0),ASG(P.lv))+(G.asR||0),LS_CAP=20,LS_HIT=.06,LS_SEC=.5,HK_CAP=5;
 const INV_MAX=100,CARD_RATE=.06,BOSS_CARD=.005,BOSS_RS=30,RF_SKIP_T=90,FBC={base:.03,step:.01},fbcP=k=>Math.min(1,FBC.base+FBC.step*((P&&P.fbc&&P.fbc[k])||0)),POT_RATE=.06,BPOT_RATE=.05,CAP=99,POTCD=2,REDP=30,BLUEP=25,GOLD2=.45;
-const lvP=c=>Math.round(c*(1+lvE()/40)),boxCost=()=>Math.round((200+lvE()*20)/10)*10,riftFee=T=>Math.round(12*riftLv(T)/10)*10,rrCost=it=>Math.round((300+(it.il||lvE())*35)*(1+(it.r|0)*.3)*(1+Math.min(it.rr||0,8)*.25)/10)*10;
+const lvP=c=>Math.round(c*(1+lvE()/40)),boxCost=()=>Math.round((200+lvE()*20)*(1+lvE()/60)/10)*10,riftFee=T=>Math.round(12*riftLv(T)/10)*10,rrCost=it=>Math.round((300+(it.il||lvE())*35)*(1+(it.r|0)*.3)*(1+Math.min(it.rr||0,8)*.25)/10)*10;
 const CARDB={rab:{agi:2,dg:1},mus:{vit:2,hp:10},rat:{str:2,cr:1},mot:{int:2,sk:1},sto:{def:4,hp:20},boss:{all:4},rab2:{agi:3,as:1},mus2:{vit:3,hpP:1},rat2:{str:3,cr:2},mot2:{int:3,sk:1},sto2:{def:6,hp:40},boss2:{all:4,ls:1},scp:{str:3,'vs兽':8},cac:{dg:1,'rs灵':8},gol:{def:8,hpP:2},wsp:{int:3,sk:2},shm:{int:4,mk:1},bs3:{all:4,as:2},bat:{agi:3,dg:1},bom:{str:4,cr:2},ske:{'vs灵':12,cr:2},kni:{def:8,hpP:2},wch:{int:5,mk:2},bs4:{all:4,ls:2},scp2:{str:4,'vs虫':10},cac2:{dg:2,'rs兽':10},gol2:{vit:2,lowdr:8},wsp2:{int:4,sk:3},shm2:{int:5,mk:2},bs5:{all:4,as:3},bat2:{agi:4,as:2},bom2:{str:5,cr:3},ske2:{'vs石':14,cr:3},kni2:{def:10,dr:3},wch2:{int:5,hk:2},bs6:{all:5,ls:1}};
 const CSL={rab:'f',rab2:'f',mus:'a',mus2:'a',gol:'a',rat:'w',rat2:'w',scp:'w',bom:'w',ske:'w',mot:'h',mot2:'h',wsp:'h',wch:'h',sto:'s',sto2:'s',kni:'s',cac:'c',bat:'c',boss:'r',boss2:'r',shm:'r',bs3:'r',bs4:'r',scp2:'w',bom2:'w',ske2:'w',gol2:'a',kni2:'s',wsp2:'h',wch2:'h',cac2:'c',bat2:'c',shm2:'r',bs5:'r',bs6:'r'};
 const CBN={str:['力量',''],agi:['敏捷',''],vit:['体质',''],int:['智力',''],all:['全部属性',''],def:['防御',''],hp:['生命',''],hpP:['生命上限','%'],as:['攻击速度','%'],cr:['暴击','%'],sk:['技能伤害','%'],ls:['吸血','%'],dg:['闪避','%'],mk:['打倒怪回魔','%'],hk:['打倒怪回血','%'],dr:['受到的伤害 -','%',1],lowdr:['生命低于 50% 时受到的伤害 -','%',1]};
@@ -922,7 +922,7 @@ const CK=d=>d.ck||d.k;
 function bonus(){return GS().cb}
 /* ---------- featRF：精炼按装备本身数值的百分比加成（旧的固定值当保底），+7 / +10 再多一段奖励，+10 另有特殊加成 ---------- */
 const REF_PW=[0,6,12,18,24,33,42,51,63,75,87,94,101,108,115,123,131,139,147,155,165],REF_PD=[0,5,10,15,20,28,36,44,54,64,74,80,86,92,98,105,112,119,126,133,140],REF_MS={w:[15,15,10,15],d:[10,10,5,10]},REF_MSL=[7,10,15,20],REF_DROP=.2;
-const refCost=it=>Math.round(.6*(150+Math.min(99,Math.max(it.il||0,P.lv))*15)*((it.ref|0)+1)/10)*10;
+const refCost=it=>Math.round(2.3*(150+Math.min(99,Math.max(it.il||0,P.lv))*15)*((it.ref|0)+1)/10)*10;
 const REF_X={w:{cr:5,sk:5},a:{hpP:8},h:{hpP:3},s:{hpP:3},f:{hpP:3},c:{hpP:3},r:{cr:2}},REF_XN={cr:'暴击',sk:'技能伤害',hpP:'最大生命'};
 function refPct(t,r){r=Math.max(0,Math.min(REF_MAX,r|0));const w=t==='w',ms=w?REF_MS.w:REF_MS.d;let m=0;REF_MSL.forEach((q,i)=>{if(r>=q)m+=ms[i]});return{s:(w?REF_PW:REF_PD)[r],m}}
 function refAdd(t,base,r,flat){r=r|0;if(r<=0)return 0;base=+base||0;const p=refPct(t,r);return Math.max(flat,Math.round(base*p.s/100))+Math.round(base*p.m/100)}
@@ -1155,7 +1155,7 @@ function riftBuff(){const r=mode.rift;if(!r||r.end||!r.pick||P.dead||(paused&&sh
   if(P.auto){riftTake(ch[Math.random()*ch.length|0]);return}sheet('rbuff',ch)}
 function riftTake(i){const r=mode.rift,B=RBUF[i];if(!r||!B)return;r.rb[B.k]=(r.rb[B.k]||0)+1;EQV++;toast('秘境增益：'+B.n+'（'+B.d+'）');say('选了增益「'+B.n+'」');if(sheetKind==='rbuff')closeSheet();}
 function riftEnd(win){const r=mode.rift;if(!r||r.end)return;r.end=win?1:2;const T=r.t;let gd=0,it=null,gms=[];
-  if(win){const rl=riftLv(T);gd=Math.round(30*rl*rnd(.9,1.1));P.gold+=gd;gms=riftGems(T);if(T>(P.riftBest||0))P.riftBest=T;if(r.time>=180-RF_SKIP_T&&!r.dn&&T>=(P.riftBest||0)&&T+2>P.riftBest){P.riftBest=T+2;say('秘境 '+T+' 级很快就过了，纪录直接跳到 '+(T+2)+' 级')}save()}
+  if(win){const rl=riftLv(T);gd=Math.round(12*rl*rnd(.9,1.1));P.gold+=gd;gms=riftGems(T);if(T>(P.riftBest||0))P.riftBest=T;if(r.time>=180-RF_SKIP_T&&!r.dn&&T>=(P.riftBest||0)&&T+2>P.riftBest){P.riftBest=T+2;say('秘境 '+T+' 级很快就过了，纪录直接跳到 '+(T+2)+' 级')}save()}
   else M.forEach(m=>{m.dead=true});
   r.res={win,T,gd,it,gms,left:Math.max(0,r.time)};
   setTimeout(()=>{if(mode.rift===r)sheet('rift',r.res)},700)}
@@ -1480,7 +1480,7 @@ function onKill(m,kp,kpt,x,y,dp){const mine=kp==='me'||(!!NET.me&&kp===NET.me);l
   if(m.d.boss||Math.random()<BPOT_RATE*k){const n=m.d.boss?3:1;P.bpots=Math.min(50,P.bpots+n);say('捡到 蓝药水 ×'+n)}
   if((m.d.boss?false:(m.d.elite&&!m.d.fe&&Math.random()<k))||(!m.d.boss&&Math.random()<(m.d.fe?.25:m.d.f?CARD_RATE/2:CARD_RATE)*k)){if(m.d.boss)toast('稀有！拿到首领卡片：'+m.d.c.n);getCard(m.d.src||(m.d.base&&(m.d.base.src||m.d.base))||(MD.includes(m.d)?m.d:(MD.find(x=>x&&x.k===m.d.k&&!x.f)||m.d)))}}
   if(m.d.boss&&!m.d.dg&&!m.d.tower&&!m.d.trial&&!m.d.gt)fbCard(m);
-  if((mine||inDp)&&!m.d.gt&&!m.d.trial){let gd=Math.round((m.d.boss?[200,800,1500,2500,4000,6000][m.d.f||0]:(m.d.lv+2)*(m.d.f?GOLD2*1.5*(1+(m.d.f-1)*.4):.5))*rnd(.8,1.2)*(m.d.elite?3:1)*(1+G.gd/100));if(dp&&dpn>1)gd=Math.max(1,Math.round(gd/dpn));if(mgAct())gd=Math.round(gd*1.2);P.gold+=gd;txt(mine?x:P.x,(mine?y:P.y)-1.2,'+'+gd+' 金币'+(dp&&dpn>1?'（一起打）':''),'#ffd23f',.9)}}
+  if((mine||inDp)&&!m.d.gt&&!m.d.trial){let gd=Math.round((m.d.boss?[200,800,1500,2500,4000,6000][m.d.f||0]:(m.d.lv+2)*(m.d.f?GOLD2*1.5*(1+(m.d.f-1)*.4):.5))*rnd(.8,1.2)*(m.d.elite?3:1)*(1+G.gd/100));if(dp&&dpn>1)gd=Math.max(1,Math.round(gd/dpn));if(mgAct())gd=Math.round(gd*1.2);if(mode.rift)gd=Math.max(1,Math.round(gd*.4));P.gold+=gd;txt(mine?x:P.x,(mine?y:P.y)-1.2,'+'+gd+' 金币'+(dp&&dpn>1?'（一起打）':''),'#ffd23f',.9)}}
   if(m.d.dg||m.d.tower){if(m.d.boss)say('打倒了'+m.d.n+'！')}
   else if(m.d.boss&&m.d.f>=2){say(m.d.n+'倒下了，'+BOSS_RS+' 秒后会复活');if(mine){P.bk=P.bk||{};if(!P.bk[CK(m.d)]){P.bk[CK(m.d)]=1;save();toast('第一次打倒'+m.d.n+'！')}}}
   else if(m.d.boss&&m.d.f){say('霜冠树王倒下了，'+BOSS_RS+' 秒后会复活');if(!P.boss2){P.boss2=true;save();toast('打倒霜冠树王！')}}
@@ -1536,9 +1536,9 @@ function mgUnlChk(){if(!P)return;if(!(P.ulv>=1)){P.ulv=P.lv;return}if(P.lv<=P.ul
   if(L.length){const s='新玩法开放：'+[...new Set(L)].join('、');say(s+'（在「玩法」里）');setTimeout(()=>toast(s),1600)}save()}
 const MG_ACT=10,mgAct=()=>!!P&&P.actT!==undefined&&now-P.actT<MG_ACT&&now>=P.actT,mgTouch=()=>{if(P)P.actT=now};
 const GT_GM=l=>1.25*Math.max(.5,.6+.015*(l-25))*Math.min(1.25,Math.max(1,1+.0075*(l-30)));
-const GT_X=l=>Math.max(14,Math.min(40,38-.575*(l-45)));/* r27：金币塔是刷钱的地方，约秘境 6 倍 */
+const GT_X=l=>Math.max(14,Math.min(40,38-.575*(l-45)))/2.8;/* r29：金币塔是刷钱的地方，约秘境 5 倍；一格冲 +20 约刷 1～2 小时 */
 const GTC={max:100,lv:f=>10+f,n:f=>Math.min(9,6+Math.floor(f/25)),cap:f=>P&&P.job===2?1:2,mob:{hp:1.6,atk:1.1,exp:.5},b5:{hp:8,atk:1.25,def:1.2,exp:6},b10:{hp:12,atk:1.3,def:1.25,exp:10},
-  gold:f=>{const l=10+f;return Math.round(12*(l+2)*GOLD2*(1+l/45)*GT_GM(l)*GT_X(l)/10)*10},stone:f=>f%10===0?4:f%5===0?2:0,rep:.2,first:3,gap0:2,gapA:.13,gapH:.06,heal:.3};
+  gold:f=>{const l=10+f;return Math.round(12*(l+2)*GOLD2*(1+l/45)*GT_GM(l)*GT_X(l)/10)*10},stone:f=>f%10===0?4:f%5===0?2:0,rep:.2,first:1.5,gap0:2,gapA:.13,gapH:.06,heal:.3};
 const gtNextLeg=()=>{const b=P.gtBest||0;return b>=GTC.max?0:(Math.floor(b/10)+1)*10};
 function gtBuild(f){const lv=GTC.lv(f),out=[],boss=f%5===0,gp=Math.max(0,lv-P.lv-GTC.gap0),ga=1+GTC.gapA*gp,gh=1+GTC.gapH*gp,sc=o=>({...o,hp:o.hp*gh,atk:o.atk*ga});
   const mk=d=>{const m={d,hp:d.hp,x:20.5,y:17.5,hx:20.5,hy:17.5,dead:true,respawn:0,atkCd:1,flash:0,stun:0,chase:true,prov:true,home:false,wt:0,dest:null,anim:Math.random()*9,flip:false,swing:0,stT:5,tele:0,kd:0};m.ix=out.length;out.push(m);return m};
